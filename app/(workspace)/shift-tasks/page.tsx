@@ -109,7 +109,7 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
 
                         {invalidTask && (
                             <p role="alert" className="mt-2 text-sm text-red-800">
-                                Task name must contain 1?120 characters.
+                                Task name must contain 1–120 characters.
                             </p>
                         )}
                         <form

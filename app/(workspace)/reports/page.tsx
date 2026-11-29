@@ -94,7 +94,7 @@ async function ShiftReport({
         sent: "The email server accepted the report for all recipients.",
         "already-sent": "This shift report has already been sent.",
         "not-ended": "You can send this report after the shift ends.",
-        busy: "Another officer is submitting this report. Refresh shortly.",
+        busy: "This shift report is being processed. Try again shortly.",
         review: "This submission needs administrator review before retrying.",
         recipients: "Ask an administrator to configure valid report recipients in Settings.",
         smtp: "Email sending is not configured correctly. Contact an administrator.",

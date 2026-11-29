@@ -10,7 +10,7 @@ The Next.js frontend uses a standalone Node.js and Express project at `C:\projec
 | Handovers and task history | Show carried-over work, transfer history, and who changed task statuses. |
 | Reports | Review a selected shift, view delivery status, and send a report after the shift ends. |
 | Administration | Manage approved users, task templates, and report email recipients. |
-| Sign-in and registration | Use Better Auth with approved work emails and verified sessions. |
+| Sign-in and invitations | Admins approve work emails and send set-password links. Users confirm mailbox ownership when they set their password. |
 
 ## How requests and data are protected
 
@@ -54,7 +54,7 @@ Repoint any already configured scheduled jobs to the backend commands in the [ba
 
 Set the same server-only `AUTH_PROXY_SECRET` of at least 32 bytes in Next.js and Express. Set `AUTH_CLIENT_IP_HEADER` in Next.js to the name of a header supplied by your trusted reverse proxy. The proxy must overwrite this header with exactly one validated client IP on every request, and Next.js must be reachable only through that proxy. For example, for an Nginx ingress that connects directly to clients, configure `proxy_set_header X-EOD-Ingress-IP $remote_addr;` and set `AUTH_CLIENT_IP_HEADER=x-eod-ingress-ip`. For a proxy behind another load balancer, configure the ingress to resolve the client IP using that trusted load balancer's settings.
 
-Apply the backend rate-limit migration before deploying this change. Keep the Express listener private and configure SMTP for verification and password reset emails. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
+Apply the backend rate-limit migration before deploying this change. Keep the Express listener private and configure SMTP for invitation and password recovery emails. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
 
 ## Checks
 

@@ -48,6 +48,7 @@ type ApprovedUser = {
     email: string;
     role: "admin" | "operator";
     is_active: number;
+    accountReady: number;
 };
 
 type Handover = {

@@ -10,14 +10,15 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
         if (request.url === "/api/auth/ok") authHeaders = request.headers;
         response.setHeader("content-type", "application/json");
         const path = request.url?.split("?")[0];
-        const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "operator" };
+        const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "admin" };
         if (path === "/api/workspace/session" && !request.headers.cookie?.includes("fixture=session")) {
             response.statusCode = 401;
             response.end(JSON.stringify({ code: "SIGN_IN_REQUIRED" }));
             return;
         }
-        const data = path === "/api/workspace/session" ? session
+        const data = path === "/api/workspace/session" || path === "/api/workspace/session/admin" ? session
             : path === "/api/workspace/shifts/current" ? { date: "2026-11-27", name: "morning" }
+            : path === "/api/workspace/users" ? [{ email: "pending@example.test", role: "operator", is_active: 1, accountReady: 0 }]
             : path?.startsWith("/api/workspace/") ? [] : { ok: true };
         response.end(JSON.stringify(data));
     }).listen(0, "127.0.0.1");
@@ -67,6 +68,19 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
     const signIn = await signedOut.text();
     assert.ok(signIn.includes('>Sign in</button>'));
     assert.ok(!signIn.includes('role="switch"'));
+    assert.ok(!signIn.includes('href="/sign-up"'));
+    assert.match(signIn, /Ask your EOD administrator for an invitation/);
+
+    const legacySignup = await fetch(base + "/sign-up", { redirect: "manual" });
+    assert.equal(legacySignup.status, 307);
+    assert.equal(legacySignup.headers.get("location"), "/");
+
+    const accessPage = await fetch(base + "/users?invitation=sent", { headers: { cookie: "fixture=session" } });
+    assert.equal(accessPage.status, 200);
+    const accessHtml = await accessPage.text();
+    assert.match(accessHtml, /Approve and send invite/);
+    assert.match(accessHtml, /Send invite to pending@example.test/);
+    assert.match(accessHtml, /The mail server accepted the set-password link/);
 
     assert.equal((await fetch(base + "/api/auth/ok")).status, 503);
     const auth = await fetch(base + "/api/auth/ok", { headers: {

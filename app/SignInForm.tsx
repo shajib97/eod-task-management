@@ -37,7 +37,7 @@ export default function SignInForm() {
             if (error) {
                 if (error.code === "EMAIL_NOT_VERIFIED") {
                     setErrorMessage(
-                        "Check your work inbox for a verification link, then sign in again."
+                        "Set your password from the link in your work email, or request a new link below."
                     );
                 } else if (error.status === 429) {
                     setErrorMessage(
@@ -131,17 +131,11 @@ export default function SignInForm() {
                     href="/reset-password"
                     className="mt-4 block text-center text-sm font-medium text-blue-700 hover:underline"
                 >
-                    Reset your password
+                    Get a password link
                 </Link>
 
                 <p className="mt-5 text-center text-sm text-slate-600">
-                    First time here?{" "}
-                    <Link
-                        href="/sign-up"
-                        className="font-medium text-blue-700 hover:underline"
-                    >
-                        Create your account
-                    </Link>
+                    New to the workspace? Ask your EOD administrator for an invitation.
                 </p>
             </section>
         </main>

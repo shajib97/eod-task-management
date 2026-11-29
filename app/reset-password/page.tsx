@@ -35,7 +35,7 @@ function PasswordResetForm() {
             setCompleted(true);
             setMessage(token
                 ? "Password updated. Sign in with your new password."
-                : "If your approved email has an account, check your inbox for a reset link.");
+                : "If your account is ready, check your work inbox for a password link.");
         } catch {
             setMessage("Could not connect to the password reset service. Try again.");
         } finally {
@@ -63,7 +63,7 @@ function PasswordResetForm() {
                         />
                     </label>
                     <button type="submit" disabled={pending} className="w-full rounded-lg bg-[#ffcf00] px-4 py-3 font-semibold">
-                        {pending ? "Submitting?" : token ? "Set password" : "Send reset link"}
+                        {pending ? "Submitting…" : token ? "Set password" : "Send password link"}
                     </button>
                 </form>
             )}
@@ -75,8 +75,8 @@ export default function PasswordResetPage() {
     return (
         <main className="grid min-h-screen place-items-center bg-[#ffcf00] px-4 py-10 text-slate-900">
             <section className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl">
-                <h1 className="text-2xl font-bold">Reset your password</h1>
-                <Suspense fallback={<p role="status">Loading password reset?</p>}>
+                <h1 className="text-2xl font-bold">Set or reset your password</h1>
+                <Suspense fallback={<p role="status">Loading password reset…</p>}>
                     <PasswordResetForm />
                 </Suspense>
                 <Link href="/" className="mt-5 block text-sm text-blue-700 hover:underline">Back to sign in</Link>

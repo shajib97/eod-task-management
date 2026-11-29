@@ -3,12 +3,21 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getApprovedUsers } from "../../../lib/workspace-api";
 import { requireAdmin } from "../../../lib/permissions";
-import { addApprovedUser, manageApprovedUser } from "./actions";
+import { addApprovedUser, manageApprovedUser, resendInvitation } from "./actions";
 import SubmitButton from "../../../components/SubmitButton";
+
+const invitationMessages = {
+    sent: "The mail server accepted the set-password link.",
+    throttled: "The email limit was reached. Wait before sending another link.",
+    failed: "The invitation could not be sent. Use Send invite to try again.",
+    inactive: "Activate this approval before sending an invitation.",
+    "already-active": "This account has already set its password.",
+};
 
 type SearchParams = Promise<{
     role?: string | string[];
     status?: string | string[];
+    invitation?: string | string[];
 }>;
 
 async function UserAccessContent({
@@ -21,6 +30,10 @@ async function UserAccessContent({
     const access = await requireAdmin();
     const currentEmail = access.user.email.trim().toLowerCase();
     const params = await searchParams;
+    const invitation = params.invitation;
+    const invitationMessage = typeof invitation === "string" && Object.hasOwn(invitationMessages, invitation)
+        ? invitationMessages[invitation as keyof typeof invitationMessages]
+        : null;
 
     const role =
         params.role === "admin" || params.role === "operator"
@@ -98,8 +111,14 @@ async function UserAccessContent({
             </div>
 
             <p className="mt-2 text-sm text-slate-500">
-                Manage approved work emails and workspace access.
+                Invite colleagues and manage approved work email access.
             </p>
+
+            {invitationMessage && (
+                <p role="status" className="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-800">
+                    {invitationMessage}
+                </p>
+            )}
 
             <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {summary.map((item) => (
@@ -254,6 +273,18 @@ async function UserAccessContent({
                                                         </p>
                                                     ) : (
                                                         <div className="space-y-3">
+                                                            {isActive && !user.accountReady && (
+                                                                <form action={resendInvitation}>
+                                                                    <input type="hidden" name="email" value={user.email} />
+                                                                    <SubmitButton
+                                                                        label="Send invite"
+                                                                        pendingLabel="Sending\u2026"
+                                                                        ariaLabel={`Send invite to ${user.email}`}
+                                                                        className="btn-sm rounded-lg"
+                                                                    />
+                                                                </form>
+                                                            )}
+
                                                             <form
                                                                 action={manageApprovedUser}
                                                             >
@@ -346,7 +377,7 @@ async function UserAccessContent({
                         </h2>
 
                         <p className="mt-1 text-xs leading-5 text-slate-500">
-                            Add an email and assign its workspace role.
+                            Assign a workspace role and email a set-password link.
                         </p>
 
                         <form
@@ -386,7 +417,7 @@ async function UserAccessContent({
                             </label>
 
                             <SubmitButton
-                                label="Approve user"
+                                label="Approve and send invite"
                                 pendingLabel="Saving…"
                                 className="w-full rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                             />
@@ -410,8 +441,8 @@ async function UserAccessContent({
                                 blocks protected requests.
                             </li>
                             <li>
-                                Approval does not create an account or
-                                verify the user’s email.
+                                Invited users confirm mailbox ownership by setting
+                                a password from their emailed link.
                             </li>
                         </ul>
                     </section>
