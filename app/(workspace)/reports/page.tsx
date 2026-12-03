@@ -76,15 +76,17 @@ async function ShiftReport({
         (date === current.date &&
             shiftOrder[shiftName] < shiftOrder[current.name]);
 
-    const deliveryLabel = !delivery
-        ? "Not sent"
-        : delivery.deliveryStatus === "Sent"
-            ? "Sent"
-            : delivery.deliveryStatus === "Sending"
-                ? "Awaiting confirmation"
-                : "Needs review";
+    const reportIsPending = delivery?.deliveryStatus === "Pending";
+    const deliveryLabels = {
+        Pending: "Queued",
+        Sending: "Awaiting confirmation",
+        Sent: "Sent",
+        Failed: "Needs review",
+        Uncertain: "Needs review",
+    };
+    const deliveryLabel = delivery ? deliveryLabels[delivery.deliveryStatus] : "Not sent";
 
-    const deliveryColor = !delivery
+    const deliveryColor = !delivery || reportIsPending
         ? "bg-slate-100 text-slate-700"
         : delivery.deliveryStatus === "Sent"
             ? "bg-emerald-100 text-emerald-800"
@@ -394,7 +396,7 @@ async function ShiftReport({
                                 Accepted for all recipients. Inbox delivery
                                 is not confirmed by the application.
                             </p>
-                        ) : delivery ? (
+                        ) : delivery && !reportIsPending ? (
                             <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                                 A submission already exists. Refresh to
                                 check its status. If unresolved, ask an
@@ -419,8 +421,9 @@ async function ShiftReport({
                                 <SendReportButton />
 
                                 <p className="mt-2 text-xs leading-5 text-slate-500">
-                                    Sends to the recipients configured
-                                    by your administrator.
+                                    {reportIsPending
+                                        ? "Sends the saved report to its original recipients."
+                                        : "Sends to the recipients configured by your administrator."}
                                 </p>
                             </form>
                         ) : (
@@ -443,8 +446,9 @@ async function ShiftReport({
                             </summary>
 
                             <p className="mt-3 text-xs leading-5 text-slate-500">
-                                Saved at submission time. Later task or
-                                note changes do not alter this content.
+                                {reportIsPending
+                                    ? "Saved when the report was queued."
+                                    : "Saved before sending."} Later task or note changes do not alter this content.
                             </p>
 
                             <dl className="mt-4 space-y-3 text-sm">

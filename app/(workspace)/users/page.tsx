@@ -278,7 +278,7 @@ async function UserAccessContent({
                                                                     <input type="hidden" name="email" value={user.email} />
                                                                     <SubmitButton
                                                                         label="Send invite"
-                                                                        pendingLabel="Sending\u2026"
+                                                                        pendingLabel={"Sending\u2026"}
                                                                         ariaLabel={`Send invite to ${user.email}`}
                                                                         className="btn-sm rounded-lg"
                                                                     />

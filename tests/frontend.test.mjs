@@ -18,6 +18,10 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
         }
         const data = path === "/api/workspace/session" || path === "/api/workspace/session/admin" ? session
             : path === "/api/workspace/shifts/current" ? { date: "2026-11-27", name: "morning" }
+            : path === "/api/workspace/reports/delivery" ? {
+                deliveryStatus: "Pending", recipientEmails: "original@example.test",
+                reportSubject: "Queued report", reportBody: "Saved content",
+            }
             : path === "/api/workspace/users" ? [{ email: "pending@example.test", role: "operator", is_active: 1, accountReady: 0 }]
             : path?.startsWith("/api/workspace/") ? [] : { ok: true };
         response.end(JSON.stringify(data));
@@ -81,6 +85,15 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
     assert.match(accessHtml, /Approve and send invite/);
     assert.match(accessHtml, /Send invite to pending@example.test/);
     assert.match(accessHtml, /The mail server accepted the set-password link/);
+    assert.match(accessHtml, /Sending\u2026/);
+    assert.ok(!accessHtml.includes("Sending\\u2026"));
+
+    const reportPage = await fetch(base + "/reports?date=2020-01-01&shift=night", { headers: { cookie: "fixture=session" } });
+    assert.equal(reportPage.status, 200);
+    const reportHtml = await reportPage.text();
+    assert.match(reportHtml, />Queued</);
+    assert.match(reportHtml, /Send report by email/);
+    assert.match(reportHtml, /Sends the saved report to its original recipients/);
 
     assert.equal((await fetch(base + "/api/auth/ok")).status, 503);
     const auth = await fetch(base + "/api/auth/ok", { headers: {
