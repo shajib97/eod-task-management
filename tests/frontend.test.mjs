@@ -10,7 +10,7 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
         if (request.url === "/api/auth/ok") authHeaders = request.headers;
         response.setHeader("content-type", "application/json");
         const path = request.url?.split("?")[0];
-        const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "admin" };
+        const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "admin", remainingMs: 900_000 };
         if (path === "/api/workspace/session" && !request.headers.cookie?.includes("fixture=session")) {
             response.statusCode = 401;
             response.end(JSON.stringify({ code: "SIGN_IN_REQUIRED" }));

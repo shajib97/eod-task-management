@@ -17,6 +17,7 @@ The Next.js frontend uses a standalone Node.js and Express project at `C:\projec
 `Browser ? Next.js server ? Express API ? MySQL`
 
 - Server Components read workspace data through the HTTP client in [lib/backend.ts](lib/backend.ts). Forms submit to Next.js Server Actions, which forward JSON to Express. For example, the task page reads `GET /api/workspace/tasks`, and its status form calls `POST /api/workspace/tasks/status`.
+- The signed-in workspace automatically returns to sign-in after 15 minutes without keyboard, pointer, or scroll activity. Background refreshes do not extend the session.
 - Next.js forwards the session cookie server-side. Express checks the verified session and current approval role on every workspace request. It enforces administrator permissions even if someone bypasses the UI. Next.js also forwards browser-facing `/api/auth/*` requests to Better Auth in Express.
 - The API client is marked `server-only` and fetches with `no-store`. `BACKEND_URL` is a server-side setting. MySQL credentials, the Better Auth secret, and SMTP credentials live in the Express environment.
 - Authorized users can see the data rendered for them, including values serialized to the browser. The browser can also see inputs it submits. Keep sensitive fields out of rendered output and client component props unless the authorized workflow requires them.

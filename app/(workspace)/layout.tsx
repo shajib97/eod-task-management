@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import EblLogo from "../../components/EblLogo";
 import WorkspaceNav from "../../components/WorkspaceNav";
+import SessionIdleGuard from "../../components/SessionIdleGuard";
 import ShiftSync from "../../components/ShiftSync";
 import { requireOperator } from "../../lib/permissions";
 import SignOutButton from "../../components/SignOutButton";
@@ -18,6 +19,7 @@ async function ProtectedWorkspace({
 
     return (
         <WorkspaceThemeProvider initialTheme={initialTheme}>
+            <SessionIdleGuard remainingMs={access.remainingMs} />
             <WorkspaceNav role={access.role} />
 
             <div className="min-w-0 lg:pl-64">
