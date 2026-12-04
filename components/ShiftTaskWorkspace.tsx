@@ -58,13 +58,13 @@ export default function ShiftTaskWorkspace({
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             <section
                 aria-label="Task filters"
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
             >
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <label className="sm:col-span-2 xl:col-span-2">
+                <div className="grid grid-cols-2 gap-2 @min-[40rem]:grid-cols-4">
+                    <label className="col-span-2">
                         <span className="mb-1 block text-xs font-semibold text-slate-600">
                             Search tasks
                         </span>
@@ -121,7 +121,7 @@ export default function ShiftTaskWorkspace({
                     </label>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-3">
+                <div className="mt-3 flex items-center justify-between gap-2">
                     <p
                         role="status"
                         className="text-xs text-slate-500"
@@ -139,9 +139,9 @@ export default function ShiftTaskWorkspace({
                 </div>
             </section>
 
-            <div className="grid items-start gap-4 xl:grid-cols-5">
-                <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-3">
-                    <div className="border-b border-slate-100 p-4">
+            <div className="grid items-start gap-3 @min-[52rem]:grid-cols-5">
+                <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm @min-[52rem]:col-span-3">
+                    <div className="border-b border-slate-100 p-3">
                         <h2 className="font-semibold">
                             Shift tasks
                         </h2>
@@ -152,7 +152,7 @@ export default function ShiftTaskWorkspace({
                     </div>
 
                     {filteredTasks.length === 0 ? (
-                        <div className="px-5 py-12 text-center">
+                        <div className="px-3 py-6 text-center">
                             <p className="font-medium text-slate-700">
                                 {tasks.length === 0
                                     ? "No tasks for this shift yet."
@@ -251,7 +251,7 @@ export default function ShiftTaskWorkspace({
                 <aside
                     id="task-details"
                     aria-label="Selected task details"
-                    className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2"
+                    className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm @min-[52rem]:col-span-2"
                 >
                     {selectedTask ? (
                         <>
@@ -267,13 +267,13 @@ export default function ShiftTaskWorkspace({
                                 Task #{selectedTask.id}
                             </p>
 
-                            <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-slate-100 py-4 text-sm">
+                            <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-slate-100 py-3 text-sm">
                                 <div>
                                     <dt className="text-xs text-slate-500">
                                         Status
                                     </dt>
 
-                                    <dd className="mt-2">
+                                    <dd className="mt-1">
                                         <span
                                             className={`badge ${selectedTask.status === "Completed"
                                                     ? "badge-success"
@@ -290,7 +290,7 @@ export default function ShiftTaskWorkspace({
                                         Origin
                                     </dt>
 
-                                    <dd className="mt-2 font-medium">
+                                    <dd className="mt-1 font-medium">
                                         {selectedTask.carriedOver
                                             ? "Previous shift"
                                             : "Current shift"}
@@ -321,13 +321,13 @@ export default function ShiftTaskWorkspace({
                             </dl>
                         </>
                     ) : (
-                        <p className="py-8 text-center text-sm text-slate-500">
+                        <p className="py-4 text-center text-sm text-slate-500">
                             Task details appear here when a task is available.
                         </p>
                     )}
 
                     {/* Keep editors mounted even when filters show no tasks. */}
-                    <section hidden={!selectedTask} className="mt-5">
+                    <section hidden={!selectedTask} className="mt-3">
                         <h3 className="text-sm font-semibold">
                             Progress and handover notes
                         </h3>
@@ -347,7 +347,7 @@ export default function ShiftTaskWorkspace({
                     </section>
 
                     {selectedTask && (
-                        <div className="mt-6 border-t border-slate-100 pt-4">
+                        <div className="mt-3 border-t border-slate-100 pt-3">
                             <form action={updateTaskStatus}>
                                 <input
                                     type="hidden"

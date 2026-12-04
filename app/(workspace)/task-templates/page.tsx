@@ -75,14 +75,14 @@ async function TemplatesContent({
         <>
             <Link
                 href="/settings?tab=tasks"
-                className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900"
+                className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900"
             >
                 <span aria-hidden="true">←</span>
                 Back to Settings
             </Link>
 
-            <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold">
                     Task Templates
                 </h1>
 
@@ -95,11 +95,11 @@ async function TemplatesContent({
                 Manage regular tasks used to generate shift checklists.
             </p>
 
-            <dl className="mt-6 grid grid-cols-3 gap-3">
+            <dl className="mt-3 grid grid-cols-3 gap-2">
                 {summary.map((item) => (
                     <div
                         key={item.label}
-                        className={`rounded-xl border border-slate-200 border-t-4 ${item.accent} bg-white p-4 shadow-sm`}
+                        className={`rounded-xl border border-slate-200 border-t-4 ${item.accent} bg-white p-3 shadow-sm`}
                     >
                         <dt className="text-xs text-slate-500">
                             {item.label}
@@ -112,9 +112,9 @@ async function TemplatesContent({
                 ))}
             </dl>
 
-            <div className="mt-6 grid items-start gap-5 xl:grid-cols-3">
+            <div className="mt-3 grid items-start gap-3 xl:grid-cols-3">
                 <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
-                    <div className="border-b border-slate-100 p-5">
+                    <div className="border-b border-slate-100 p-3">
                         <h2 className="text-lg font-semibold">
                             Templates by shift
                         </h2>
@@ -123,7 +123,7 @@ async function TemplatesContent({
                             key={`filters-${shift}-${status}`}
                             action="/task-templates"
                             method="get"
-                            className="mt-4 flex flex-wrap items-end gap-3"
+                            className="mt-2 flex flex-wrap items-end gap-2"
                         >
                             <label className="flex flex-col gap-1">
                                 <span className="text-xs font-semibold text-slate-600">
@@ -180,7 +180,7 @@ async function TemplatesContent({
                     </div>
 
                     {filteredTemplates.length === 0 ? (
-                        <p className="px-5 py-10 text-center text-sm text-slate-600">
+                        <p className="px-3 py-5 text-center text-sm text-slate-600">
                             {templates.length === 0
                                 ? "No task templates have been added yet."
                                 : "No templates match these filters."}
@@ -274,8 +274,8 @@ async function TemplatesContent({
                     )}
                 </section>
 
-                <aside className="space-y-5">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <aside className="space-y-3">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="text-lg font-semibold">
                             Add task template
                         </h2>
@@ -286,7 +286,7 @@ async function TemplatesContent({
 
                         <form
                             action={addTaskTemplate}
-                            className="mt-5 space-y-4"
+                            className="mt-3 space-y-3"
                         >
                             <label className="block">
                                 <span className="mb-1 block text-sm font-medium">
@@ -326,7 +326,7 @@ async function TemplatesContent({
                         </form>
                     </section>
 
-                    <section className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+                    <section className="rounded-xl border border-amber-200 bg-amber-50 p-3">
                         <h2 className="text-sm font-semibold">
                             How templates work
                         </h2>
@@ -362,7 +362,7 @@ export default function TaskTemplatesPage({
             fallback={
                 <p
                     role="status"
-                    className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+                    className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-600"
                 >
                     Loading templates…
                 </p>

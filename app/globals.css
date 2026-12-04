@@ -84,6 +84,41 @@ body {
   box-shadow: inset 3px 0 var(--workspace-accent);
 }
 
+@media (width >= 64rem) {
+  .workspace-layout {
+    --workspace-nav-width: 16rem;
+    display: grid;
+    grid-template-columns: var(--workspace-nav-width) minmax(0, 1fr);
+  }
+
+  .workspace-layout[data-nav-collapsed="true"] {
+    --workspace-nav-width: 4.5rem;
+  }
+
+  .workspace-layout[data-nav-collapsed="true"] .workspace-nav-label {
+    display: none;
+  }
+
+  .workspace-layout[data-nav-collapsed="true"] :is(.workspace-nav-brand, .workspace-nav-tools, .workspace-nav-link) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .workspace-layout[data-nav-collapsed="true"] #workspace-navigation {
+    padding-inline: 0.75rem;
+  }
+
+  .workspace-layout[data-nav-collapsed="true"] .workspace-main {
+    max-width: none;
+  }
+}
+
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  .workspace-layout {
+    transition: grid-template-columns 200ms ease-in-out;
+  }
+}
+
 .workspace-header :is(.workspace-theme-toggle, .workspace-sign-out) {
   background-color: var(--workspace-raised, #fff);
   color: var(--workspace-text, #0f172a);
@@ -149,4 +184,9 @@ body {
 
 .workspace-shell[data-theme="dark"] .workspace-main .checkbox {
   border-color: var(--workspace-control-border);
+}
+
+.workspace-main .table :where(th, td) {
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
 }

@@ -66,7 +66,7 @@ async function DashboardOverview() {
 
     return (
         <>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <p className="capitalize text-slate-600">
                     {shift.name} shift · {shift.date} · Dhaka time
                 </p>
@@ -79,33 +79,33 @@ async function DashboardOverview() {
                 </Link>
             </div>
 
-            <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {summary.map((item) => (
                     <div
                         key={item.label}
-                        className={`rounded-xl border border-slate-200 border-t-4 ${item.accent} bg-white p-5 shadow-sm`}
+                        className={`rounded-xl border border-slate-200 border-t-4 ${item.accent} bg-white p-3 shadow-sm`}
                     >
                         <dt className="text-sm font-medium text-slate-600">
                             {item.label}
                         </dt>
 
                         <dd
-                            className={`mt-2 text-3xl font-bold ${item.countColor}`}
+                            className={`mt-1 text-2xl font-bold leading-tight ${item.countColor}`}
                         >
                             {item.count}
                         </dd>
 
-                        <p className="mt-2 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-slate-500">
                             {item.description}
                         </p>
                     </div>
                 ))}
             </dl>
 
-            <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
-                <div className="space-y-6 xl:col-span-2">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-3 grid grid-cols-1 items-start gap-3 xl:grid-cols-3">
+                <div className="min-w-0 space-y-3 xl:col-span-2">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-xl font-semibold">
                                 Needs attention
                             </h2>
@@ -123,15 +123,15 @@ async function DashboardOverview() {
                         </p>
 
                         {attentionTasks.length === 0 ? (
-                            <p className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">
+                            <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
                                 No pending carried-over tasks.
                             </p>
                         ) : (
-                            <ul className="mt-4 space-y-3">
+                            <ul className="mt-2 space-y-2">
                                 {attentionTasks.slice(0, 5).map((task) => (
                                     <li
                                         key={task.id}
-                                        className="rounded-lg border border-amber-200 bg-amber-50 p-4"
+                                        className="rounded-lg border border-amber-200 bg-amber-50 p-3"
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <p className="font-semibold text-slate-900">
@@ -166,7 +166,7 @@ async function DashboardOverview() {
                     </section>
 
                     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-3">
                             <div>
                                 <h2 className="text-xl font-semibold">
                                     Current shift tasks
@@ -186,7 +186,7 @@ async function DashboardOverview() {
                         </div>
 
                         {tasks.length === 0 ? (
-                            <p className="p-5 text-slate-600">
+                            <p className="p-3 text-slate-600">
                                 No tasks for this shift yet.
                             </p>
                         ) : (
@@ -255,12 +255,12 @@ async function DashboardOverview() {
                     </section>
                 </div>
 
-                <aside className="space-y-6">
+                <aside className="min-w-0 space-y-3">
                     <Suspense
                         fallback={
                             <div
                                 role="status"
-                                className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-sm"
+                                className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-600 shadow-sm"
                             >
                                 Loading recent activity…
                             </div>
@@ -268,12 +268,12 @@ async function DashboardOverview() {
                     >
                         <RecentTaskActivity />
                     </Suspense>
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="text-xl font-semibold">
                             Shift progress
                         </h2>
 
-                        <div className="mt-5 flex items-end justify-between gap-3">
+                        <div className="mt-3 flex items-end justify-between gap-2">
                             <p className="text-4xl font-bold">
                                 {completionRate}%
                             </p>
@@ -287,7 +287,7 @@ async function DashboardOverview() {
                             value={completedTasks.length}
                             max={tasks.length || 1}
                             aria-label="Current shift task completion"
-                            className="progress progress-warning mt-4 w-full"
+                            className="progress progress-warning mt-2 w-full"
                         />
 
                         <p className="mt-3 text-sm text-slate-600">
@@ -295,8 +295,8 @@ async function DashboardOverview() {
                             completed.
                         </p>
 
-                        <dl className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-sm">
-                            <div className="flex justify-between gap-3">
+                        <dl className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm">
+                            <div className="flex justify-between gap-2">
                                 <dt className="text-slate-600">
                                     Remaining tasks
                                 </dt>
@@ -305,7 +305,7 @@ async function DashboardOverview() {
                                 </dd>
                             </div>
 
-                            <div className="flex justify-between gap-3">
+                            <div className="flex justify-between gap-2">
                                 <dt className="text-slate-600">
                                     Pending carry-overs
                                 </dt>
@@ -316,12 +316,12 @@ async function DashboardOverview() {
                         </dl>
                     </section>
 
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="text-xl font-semibold">
                             Quick access
                         </h2>
 
-                        <div className="mt-4 space-y-3">
+                        <div className="mt-2 space-y-2">
                             <Link
                                 href="/handovers"
                                 className="block rounded-lg border border-slate-200 p-3 hover:border-amber-400 hover:bg-amber-50"
@@ -368,7 +368,7 @@ async function DashboardOverview() {
 export default function DashboardPage() {
     return (
         <>
-            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <h1 className="text-2xl font-bold">Dashboard</h1>
 
             <Suspense
                 fallback={

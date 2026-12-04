@@ -56,7 +56,7 @@ export default function EditTaskTemplate({
 
     if (!editing) {
         return (
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
                 <span className="font-medium">{name}</span>
 
                 <button

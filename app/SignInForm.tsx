@@ -7,7 +7,7 @@ import EblLogo from "../components/EblLogo";
 import { authClient } from "../lib/auth-client";
 
 const inputClass =
-    "w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-2 focus:outline-blue-600 disabled:opacity-60";
+    "w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-2 focus:outline-blue-600 disabled:opacity-60";
 
 export default function SignInForm() {
     const [pending, setPending] = useState(false);
@@ -64,12 +64,12 @@ export default function SignInForm() {
 
     return (
         <main className="grid min-h-screen place-items-center bg-[#ffcf00] bg-[radial-gradient(circle,rgba(255,255,255,0.35)_2px,transparent_2px)] bg-size-[20px_20px] px-4 py-10 text-slate-900">
-            <section className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl sm:p-10">
-                <div className="flex justify-center">
+            <section className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl sm:p-6">
+                <div className="mx-auto max-w-52">
                     <EblLogo />
                 </div>
 
-                <h1 className="mb-6 mt-6 text-center text-2xl font-bold">
+                <h1 className="my-4 text-center text-2xl font-bold leading-tight">
                     EOD Task Management
                 </h1>
 
@@ -77,7 +77,7 @@ export default function SignInForm() {
                     method="post"
                     onSubmit={handleSignIn}
                     aria-busy={pending}
-                    className="space-y-4"
+                    className="space-y-3"
                 >
                     <label className="block">
                         <span className="mb-1 block font-medium">
@@ -121,7 +121,7 @@ export default function SignInForm() {
                     <button
                         type="submit"
                         disabled={pending}
-                        className="w-full rounded-lg bg-[#ffcf00] px-4 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+                        className="w-full rounded-lg bg-[#ffcf00] px-4 py-2.5 font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {pending ? "Signing in…" : "Sign in"}
                     </button>
@@ -129,12 +129,12 @@ export default function SignInForm() {
 
                 <Link
                     href="/reset-password"
-                    className="mt-4 block text-center text-sm font-medium text-blue-700 hover:underline"
+                    className="mt-3 block text-center text-sm font-medium text-blue-700 hover:underline"
                 >
                     Get a password link
                 </Link>
 
-                <p className="mt-5 text-center text-sm text-slate-600">
+                <p className="mt-2 text-center text-sm text-slate-600">
                     New to the workspace? Ask your EOD administrator for an invitation.
                 </p>
             </section>

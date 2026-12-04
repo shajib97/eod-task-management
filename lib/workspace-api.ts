@@ -105,3 +105,23 @@ export function getTaskHistory() {
 export function getRecentTaskActivity() {
     return requestBackend<RecentActivity[]>("/recent-activity");
 }
+
+export type AuditEvent = {
+    id: string;
+    occurredAt: string;
+    requestId: string;
+    action: string;
+    outcome: "success" | "denied" | "failure" | "started" | "uncertain";
+    actorType: "user" | "system" | "anonymous";
+    actorId: string | null;
+    actorEmail: string | null;
+    actorRole: "admin" | "operator" | null;
+    actorService: string | null;
+    targetType: string;
+    targetId: string | null;
+    details: Record<string, string | number | boolean | null>;
+};
+
+export function getAuditEvents(filters: URLSearchParams) {
+    return requestBackend<{ items: AuditEvent[]; nextBefore: string | null }>(`/audit-events?${filters}`);
+}

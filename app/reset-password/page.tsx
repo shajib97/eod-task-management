@@ -46,9 +46,9 @@ function PasswordResetForm() {
     return (
         <>
             {params.has("error") && !message && <p role="alert">This reset link has expired. Request a new one below.</p>}
-            {message && <p role={completed ? "status" : "alert"} className="mt-4 text-sm">{message}</p>}
+            {message && <p role={completed ? "status" : "alert"} className="mt-2 text-sm">{message}</p>}
             {!completed && (
-                <form method="post" onSubmit={submit} className="mt-5 space-y-4">
+                <form method="post" onSubmit={submit} className="mt-3 space-y-3">
                     <label className="block font-medium">
                         {token ? "New password" : "Work email"}
                         <input
@@ -59,10 +59,10 @@ function PasswordResetForm() {
                             maxLength={token ? 128 : 254}
                             required
                             disabled={pending}
-                            className="mt-1 w-full rounded-lg border border-slate-300 px-4 py-3"
+                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5"
                         />
                     </label>
-                    <button type="submit" disabled={pending} className="w-full rounded-lg bg-[#ffcf00] px-4 py-3 font-semibold">
+                    <button type="submit" disabled={pending} className="w-full rounded-lg bg-[#ffcf00] px-4 py-2.5 font-semibold">
                         {pending ? "Submitting…" : token ? "Set password" : "Send password link"}
                     </button>
                 </form>
@@ -73,13 +73,13 @@ function PasswordResetForm() {
 
 export default function PasswordResetPage() {
     return (
-        <main className="grid min-h-screen place-items-center bg-[#ffcf00] px-4 py-10 text-slate-900">
-            <section className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl">
+        <main className="grid min-h-screen place-items-center bg-[#ffcf00] px-4 py-5 text-slate-900">
+            <section className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl sm:p-6">
                 <h1 className="text-2xl font-bold">Set or reset your password</h1>
                 <Suspense fallback={<p role="status">Loading password reset…</p>}>
                     <PasswordResetForm />
                 </Suspense>
-                <Link href="/" className="mt-5 block text-sm text-blue-700 hover:underline">Back to sign in</Link>
+                <Link href="/" className="mt-3 block text-sm text-blue-700 hover:underline">Back to sign in</Link>
             </section>
         </main>
     );

@@ -52,9 +52,9 @@ export default function TaskHistoryTable({
     }
 
     return (
-        <div className="mt-5 space-y-4">
-            <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
-                <label className="sm:col-span-2">
+        <div className="mt-3 space-y-3">
+            <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 @min-[40rem]:grid-cols-4">
+                <label className="col-span-2">
                     <span className="mb-1 block text-xs font-semibold text-slate-600">
                         Search
                     </span>
@@ -111,7 +111,7 @@ export default function TaskHistoryTable({
                 </label>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <p
                     role="status"
                     className="text-xs text-slate-500"
@@ -132,7 +132,7 @@ export default function TaskHistoryTable({
             </div>
 
             {visibleEntries.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center">
+                <div className="rounded-xl border border-dashed border-slate-300 px-3 py-5 text-center">
                     <p className="text-sm text-slate-600">
                         {entries.length === 0
                             ? "No status changes recorded yet."
@@ -210,7 +210,7 @@ export default function TaskHistoryTable({
                     </div>
 
                     {filteredEntries.length > 10 && (
-                        <div className="flex flex-wrap justify-center gap-3 border-t border-slate-200 p-4">
+                        <div className="flex flex-wrap justify-center gap-2 border-t border-slate-200 p-3">
                             {hasMore && (
                                 <button
                                     type="button"

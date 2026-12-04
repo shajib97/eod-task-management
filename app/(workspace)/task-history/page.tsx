@@ -30,7 +30,7 @@ async function HistoryList() {
 export default function TaskHistoryPage() {
     return (
         <>
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-2xl font-bold">
                 Task History
             </h1>
 
@@ -38,7 +38,7 @@ export default function TaskHistoryPage() {
                 Review task completion and reopening activity across shifts.
             </p>
 
-            <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="mt-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                 <h2 className="text-xl font-semibold">
                     Recent status changes
                 </h2>
@@ -52,7 +52,7 @@ export default function TaskHistoryPage() {
                     fallback={
                         <p
                             role="status"
-                            className="mt-4 text-sm text-slate-600"
+                            className="mt-2 text-sm text-slate-600"
                         >
                             Loading history…
                         </p>

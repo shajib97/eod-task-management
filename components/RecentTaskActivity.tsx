@@ -8,8 +8,8 @@ export default async function RecentTaskActivity() {
     const entries = await getRecentTaskActivity();
 
     return (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xl font-semibold">
                     Recent activity
                 </h2>
@@ -27,11 +27,11 @@ export default async function RecentTaskActivity() {
             </p>
 
             {entries.length === 0 ? (
-                <p className="mt-4 text-sm text-slate-600">
+                <p className="mt-2 text-sm text-slate-600">
                     No status changes recorded yet.
                 </p>
             ) : (
-                <ol className="mt-4 space-y-3">
+                <ol className="mt-2 space-y-2">
                     {entries.map((entry) => {
                         const completed =
                             entry.newStatus === "Completed";
@@ -39,7 +39,7 @@ export default async function RecentTaskActivity() {
                         return (
                             <li
                                 key={entry.id}
-                                className="flex items-start gap-3"
+                                className="flex items-start gap-2"
                             >
                                 <span
                                     aria-hidden="true"

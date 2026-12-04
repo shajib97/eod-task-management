@@ -18,6 +18,7 @@ export async function updateTaskStatus(formData: FormData) {
     revalidatePath("/dashboard");
     revalidatePath("/reports");
     revalidatePath("/task-history");
+    revalidatePath("/audit-log");
 }
 
 export async function generateShiftChecklist() {

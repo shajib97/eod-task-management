@@ -45,7 +45,7 @@ export default function ShiftSync() {
     if (!failed) return null;
 
     return (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800">
+        <p role="alert" className="mb-2 rounded-lg bg-red-50 p-3 text-red-800">
             Couldn’t update the shift checklist. Refresh to retry.
         </p>
     );

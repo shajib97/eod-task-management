@@ -31,12 +31,12 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
             : Math.round((completed / tasks.length) * 100);
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-3">
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div className="h-1 bg-brand" />
 
-                <div className="p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="p-3 sm:p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <p className="font-semibold capitalize">
                                 {shift.name} shift · {shift.date}
@@ -56,52 +56,27 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                         </form>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-                        <p>
-                            Total:{" "}
-                            <strong className="text-slate-900">
-                                {tasks.length}
-                            </strong>
-                        </p>
-
-                        <p>
-                            Pending:{" "}
-                            <strong className="text-amber-700">
-                                {pending}
-                            </strong>
-                        </p>
-
-                        <p>
-                            Completed:{" "}
-                            <strong className="text-emerald-700">
-                                {completed}
-                            </strong>
-                        </p>
-
-                        <p>
-                            Carried over:{" "}
-                            <strong className="text-blue-700">
-                                {carriedOver}
-                            </strong>
-                        </p>
-                    </div>
-
-                    <div className="mt-4">
-                        <div className="mb-2 flex justify-between text-xs text-slate-500">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600">
+                            <p className="whitespace-nowrap">Total: <strong className="text-slate-900">{tasks.length}</strong></p>
+                            <p className="whitespace-nowrap">Pending: <strong className="text-amber-700">{pending}</strong></p>
+                            <p className="whitespace-nowrap">Completed: <strong className="text-emerald-700">{completed}</strong></p>
+                            <p className="whitespace-nowrap">Carried over: <strong className="text-blue-700">{carriedOver}</strong></p>
+                        </div>
+                        <div className="flex min-w-52 flex-1 items-center gap-2 text-xs text-slate-500">
                             <span>Shift completion</span>
+                            <progress
+                                value={completed}
+                                max={tasks.length || 1}
+                                aria-label="Shift completion"
+                                className="progress progress-warning min-w-10 flex-1"
+                            />
                             <span>{percentage}%</span>
                         </div>
-
-                        <progress
-                            value={completed}
-                            max={tasks.length || 1}
-                            aria-label="Shift completion"
-                            className="progress progress-warning w-full"
-                        />
                     </div>
                 </div>
 
-                <div className="border-t border-slate-100 bg-amber-50/50 p-4 sm:p-5">
+                <div className="border-t border-slate-100 bg-amber-50/50 p-3 sm:p-4">
                     <details open={invalidTask || undefined}>
                         <summary className="cursor-pointer text-sm font-semibold text-slate-800">
                             Add custom task
@@ -114,7 +89,7 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                         )}
                         <form
                             action={addTask}
-                            className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+                            className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end"
                         >
                             <label className="min-w-0 flex-1">
                                 <span className="mb-1 block text-sm font-medium">
@@ -158,9 +133,9 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
 
 export default function ShiftTasksPage({ searchParams }: PageProps<"/shift-tasks">) {
     return (
-        <div className="space-y-6 pb-8">
+        <div className="space-y-3 pb-2">
             <header>
-                <h1 className="text-3xl font-bold text-slate-900">
+                <h1 className="text-2xl font-bold text-slate-900">
                     Shift Tasks
                 </h1>
 
@@ -174,7 +149,7 @@ export default function ShiftTasksPage({ searchParams }: PageProps<"/shift-tasks
                 fallback={
                     <div
                         role="status"
-                        className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm"
+                        className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm"
                     >
                         Loading shift tasks…
                     </div>

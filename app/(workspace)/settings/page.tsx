@@ -39,8 +39,8 @@ async function SettingsContent({
 
     return (
         <>
-            <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold">
                     Settings
                 </h1>
 
@@ -55,7 +55,7 @@ async function SettingsContent({
 
             <nav
                 aria-label="Settings sections"
-                className="mt-6 flex gap-1 overflow-x-auto border-b border-slate-200"
+                className="mt-3 flex gap-1 overflow-x-auto border-b border-slate-200"
             >
                 {tabs.map((tab) => {
                     const selected = activeTab === tab.key;
@@ -65,7 +65,7 @@ async function SettingsContent({
                             key={tab.key}
                             href={`/settings?tab=${tab.key}`}
                             aria-current={selected ? "page" : undefined}
-                            className={`whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold ${selected
+                            className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm font-semibold ${selected
                                     ? "border-amber-500 text-slate-900"
                                     : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"
                                 }`}
@@ -77,8 +77,8 @@ async function SettingsContent({
             </nav>
 
             {activeTab === "team" && (
-                <div className="mt-6 grid items-start gap-5 xl:grid-cols-3">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+                <div className="mt-3 grid items-start gap-3 xl:grid-cols-3">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 xl:col-span-2">
                         <h2 className="text-xl font-semibold">
                             Team access
                         </h2>
@@ -88,8 +88,8 @@ async function SettingsContent({
                             to the EOD workspace.
                         </p>
 
-                        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                                 <h3 className="font-semibold">
                                     EOD Operators
                                 </h3>
@@ -100,7 +100,7 @@ async function SettingsContent({
                                 </p>
                             </div>
 
-                            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
                                 <h3 className="font-semibold">
                                     Administrators
                                 </h3>
@@ -114,18 +114,18 @@ async function SettingsContent({
 
                         <Link
                             href="/users"
-                            className="mt-6 inline-flex rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold hover:bg-amber-400"
+                            className="mt-3 inline-flex rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold hover:bg-amber-400"
                         >
                             Manage user access
                         </Link>
                     </section>
 
-                    <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="font-semibold">
                             Access requirements
                         </h2>
 
-                        <ul className="mt-3 list-disc space-y-3 pl-5 text-sm leading-6 text-slate-600">
+                        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
                             <li>Users must sign in to the application.</li>
                             <li>Their work email must be verified.</li>
                             <li>Their access must be approved and active.</li>
@@ -136,8 +136,8 @@ async function SettingsContent({
             )}
 
             {activeTab === "tasks" && (
-                <div className="mt-6 grid items-start gap-5 xl:grid-cols-3">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+                <div className="mt-3 grid items-start gap-3 xl:grid-cols-3">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 xl:col-span-2">
                         <h2 className="text-xl font-semibold">
                             Recurring task templates
                         </h2>
@@ -147,7 +147,7 @@ async function SettingsContent({
                             morning, evening and night shift checklists.
                         </p>
 
-                        <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
                             <p className="text-sm leading-6 text-slate-700">
                                 Active templates are used when a shift
                                 checklist is generated. Officers can also
@@ -157,13 +157,13 @@ async function SettingsContent({
 
                         <Link
                             href="/task-templates"
-                            className="mt-6 inline-flex rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold hover:bg-amber-400"
+                            className="mt-3 inline-flex rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold hover:bg-amber-400"
                         >
                             Manage task templates
                         </Link>
                     </section>
 
-                    <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="font-semibold">
                             Shift timings
                         </h2>
@@ -172,7 +172,7 @@ async function SettingsContent({
                             Bangladesh time · Asia/Dhaka
                         </p>
 
-                        <dl className="mt-4 space-y-4 text-sm">
+                        <dl className="mt-2 space-y-3 text-sm">
                             <div>
                                 <dt className="font-medium">Morning</dt>
                                 <dd className="mt-1 text-slate-600">
@@ -199,8 +199,8 @@ async function SettingsContent({
             )}
 
             {activeTab === "email" && settings && (
-                <div className="mt-6 grid items-start gap-5 xl:grid-cols-3">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+                <div className="mt-3 grid items-start gap-3 xl:grid-cols-3">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 xl:col-span-2">
                         <h2 className="text-xl font-semibold">
                             Report recipients
                         </h2>
@@ -212,7 +212,7 @@ async function SettingsContent({
                         {params.email === "saved" && (
                             <p
                                 role="status"
-                                className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
+                                className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
                             >
                                 Report settings saved.
                             </p>
@@ -221,7 +221,7 @@ async function SettingsContent({
                         {params.email === "invalid" && (
                             <p
                                 role="alert"
-                                className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
+                                className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-800"
                             >
                                 Enter between 1 and 10 valid email
                                 addresses separated by commas.
@@ -231,7 +231,7 @@ async function SettingsContent({
                         <form
                             key={`${settings.enabled}:${settings.recipientEmails}`}
                             action={saveEmailReportSettings}
-                            className="mt-5 space-y-5"
+                            className="mt-3 space-y-3"
                         >
                             <div>
                                 <label
@@ -285,19 +285,19 @@ async function SettingsContent({
                         </form>
                     </section>
 
-                    <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <aside className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="font-semibold">
                             Manual report delivery
                         </h2>
 
-                        <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm leading-6 text-slate-600">
+                        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-600">
                             <li>Wait until the shift ends.</li>
                             <li>Review the selected shift in Reports.</li>
                             <li>Click Send report by email.</li>
                             <li>Review the saved submission status.</li>
                         </ol>
 
-                        <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+                        <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-900">
                             Saving recipients does not send an email.
                             Existing report snapshots keep their original
                             recipient addresses.
@@ -317,7 +317,7 @@ export default function SettingsPage({
             fallback={
                 <p
                     role="status"
-                    className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+                    className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-600"
                 >
                     Loading settings…
                 </p>

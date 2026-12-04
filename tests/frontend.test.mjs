@@ -4,12 +4,14 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { test } from "node:test";
 
-test("home sign-in, workspace theme, response headers and trusted auth forwarding", { timeout: 20000 }, async (t) => {
+test("home sign-in, workspace preferences, response headers and trusted auth forwarding", { timeout: 20000 }, async (t) => {
     let authHeaders;
+    let auditQuery;
     const backend = createServer((request, response) => {
         if (request.url === "/api/auth/ok") authHeaders = request.headers;
         response.setHeader("content-type", "application/json");
         const path = request.url?.split("?")[0];
+        if (path === "/api/workspace/audit-events") auditQuery = new URL(request.url, "http://localhost").searchParams;
         const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "admin", remainingMs: 900_000 };
         if (path === "/api/workspace/session" && !request.headers.cookie?.includes("fixture=session")) {
             response.statusCode = 401;
@@ -23,6 +25,15 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
                 reportSubject: "Queued report", reportBody: "Saved content",
             }
             : path === "/api/workspace/users" ? [{ email: "pending@example.test", role: "operator", is_active: 1, accountReady: 0 }]
+            : path === "/api/workspace/audit-events" ? {
+                items: [{
+                    id: "42", occurredAt: "2026-11-27T14:05:00.000Z", requestId: "9f778732-d679-441a-ad80-e0b92141a89a",
+                    action: "tasks.status_changed", outcome: "success", actorType: "user", actorId: "fixture-officer",
+                    actorEmail: "officer@example.test", actorRole: "operator", actorService: null,
+                    targetType: "task", targetId: "7", details: { from: "Pending", to: "Completed" },
+                }],
+                nextBefore: "42",
+            }
             : path?.startsWith("/api/workspace/") ? [] : { ok: true };
         response.end(JSON.stringify(data));
     }).listen(0, "127.0.0.1");
@@ -51,21 +62,27 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
     if (signedIn.status === 307) assert.equal(signedIn.headers.get("location"), "/dashboard");
     else assert.match(await signedIn.text(), /NEXT_REDIRECT[^"]*dashboard|url=\/dashboard/);
 
-    for (const [cookie, expected] of [
-        ["fixture=session", "light"],
-        ["fixture=session; eod-workspace-theme=dark", "dark"],
-        ["fixture=session; eod-workspace-theme=invalid", "light"],
+    for (const [cookie, expectedTheme, expectedCollapsed] of [
+        ["fixture=session", "light", false],
+        ["fixture=session; eod-workspace-theme=dark; eod-workspace-nav=collapsed", "dark", true],
+        ["fixture=session; eod-workspace-theme=invalid; eod-workspace-nav=invalid", "light", false],
     ]) {
         const workspace = await fetch(base + "/dashboard", { headers: { cookie } });
         assert.equal(workspace.status, 200);
         const page = await workspace.text();
-        assert.ok(page.includes(`data-theme="${expected}"`), `Expected ${expected} workspace theme.`);
+        assert.ok(page.includes(`data-theme="${expectedTheme}"`), `Expected ${expectedTheme} workspace theme.`);
         const themeSwitch = page.match(/<button\b[^>]*role="switch"[^>]*>/)?.[0];
         assert.ok(themeSwitch, "Expected the workspace theme switch.");
         assert.ok(themeSwitch.includes('aria-label="Dark mode"'));
-        assert.ok(themeSwitch.includes(`aria-checked="${expected === "dark"}"`));
-        assert.ok(themeSwitch.includes(`title="Switch to ${expected === "dark" ? "light" : "dark"} mode"`));
+        assert.ok(themeSwitch.includes(`aria-checked="${expectedTheme === "dark"}"`));
+        assert.ok(themeSwitch.includes(`title="Switch to ${expectedTheme === "dark" ? "light" : "dark"} mode"`));
         assert.match(page, /<button\b[^>]*aria-label="Sign out"[^>]*>\s*<svg\b/);
+        assert.ok(page.includes(`data-nav-collapsed="${expectedCollapsed}"`));
+        const navLabel = expectedCollapsed ? "Expand navigation" : "Collapse navigation";
+        const navToggle = page.match(new RegExp(`<button\\b[^>]*aria-label="${navLabel}"[^>]*>`))?.[0];
+        assert.ok(navToggle?.includes(`aria-expanded="${!expectedCollapsed}"`));
+        assert.ok(navToggle.includes('aria-controls="workspace-navigation"'));
+        assert.match(page, /<a\b[^>]*aria-label="Dashboard"[^>]*aria-current="page"/);
     }
 
     const signedOut = await fetch(base, { headers: { cookie: "eod-workspace-theme=dark" } });
@@ -94,6 +111,17 @@ test("home sign-in, workspace theme, response headers and trusted auth forwardin
     assert.match(reportHtml, />Queued</);
     assert.match(reportHtml, /Send report by email/);
     assert.match(reportHtml, /Sends the saved report to its original recipients/);
+
+    const auditPage = await fetch(base + "/audit-log?category=tasks&outcome=success", { headers: { cookie: "fixture=session" } });
+    assert.equal(auditPage.status, 200);
+    const auditHtml = await auditPage.text();
+    assert.match(auditHtml, /<h1[^>]*>Audit Log<\/h1>/);
+    assert.match(auditHtml, /Task completed/);
+    assert.match(auditHtml, /20:05:00/);
+    assert.match(auditHtml, /href="\/audit-log\?requestId=9f778732-d679-441a-ad80-e0b92141a89a"/);
+    assert.match(auditHtml, /href="\/audit-log\?category=tasks&amp;outcome=success&amp;before=42"/);
+    assert.equal(auditQuery.get("category"), "tasks");
+    assert.equal(auditQuery.get("outcome"), "success");
 
     assert.equal((await fetch(base + "/api/auth/ok")).status, 503);
     const auth = await fetch(base + "/api/auth/ok", { headers: {

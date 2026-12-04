@@ -24,7 +24,7 @@ export default function HandoverTransferHistory({
 
     return (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 p-5">
+            <div className="border-b border-slate-100 p-3">
                 <h2 className="text-xl font-semibold">
                     Transfer history
                 </h2>
@@ -40,7 +40,7 @@ export default function HandoverTransferHistory({
             </div>
 
             {handovers.length === 0 ? (
-                <p className="p-5 text-sm text-slate-600">
+                <p className="p-3 text-sm text-slate-600">
                     No handovers recorded yet.
                 </p>
             ) : (
@@ -94,7 +94,7 @@ export default function HandoverTransferHistory({
                     </div>
 
                     {handovers.length > 5 && (
-                        <div className="flex flex-wrap justify-center gap-3 border-t border-slate-100 p-4">
+                        <div className="flex flex-wrap justify-center gap-2 border-t border-slate-100 p-3">
                             {hasMore && (
                                 <button
                                     type="button"

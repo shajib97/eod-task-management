@@ -8,7 +8,7 @@ export default function WorkspaceError({
     return (
         <section
             role="alert"
-            className="rounded-xl border border-red-200 bg-white p-6 shadow-sm"
+            className="rounded-xl border border-red-200 bg-white p-4 shadow-sm"
         >
             <h1 className="text-2xl font-bold text-slate-900">
                 Couldn’t complete the request
@@ -21,7 +21,7 @@ export default function WorkspaceError({
             <button
                 type="button"
                 onClick={reset}
-                className="btn mt-5 bg-brand text-brand-ink"
+                className="btn mt-3 bg-brand text-brand-ink"
             >
                 Try again
             </button>

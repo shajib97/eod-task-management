@@ -140,12 +140,12 @@ async function ShiftReport({
     ];
 
     return (
-        <div className="mt-6 space-y-5">
+        <div className="mt-3 space-y-3">
             <form
                 key={`filters-${date}-${shiftName}`}
                 action="/reports"
                 method="get"
-                className="flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
             >
                 <label className="flex flex-col gap-1">
                     <span className="text-xs font-semibold text-slate-600">
@@ -191,8 +191,8 @@ async function ShiftReport({
                 </p>
             </form>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+            <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                         <h2 className="text-xl font-bold capitalize">
                             {shiftName} shift report
@@ -213,11 +213,11 @@ async function ShiftReport({
                     </span>
                 </div>
 
-                <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
                     {summary.map((item) => (
                         <div
                             key={item.label}
-                            className={`rounded-lg border border-slate-200 border-t-4 ${item.accent} p-4`}
+                            className={`rounded-lg border border-slate-200 border-t-4 ${item.accent} p-3`}
                         >
                             <dt className="text-xs font-medium text-slate-500">
                                 {item.label}
@@ -231,9 +231,9 @@ async function ShiftReport({
                 </dl>
             </section>
 
-            <div className="grid items-start gap-5 xl:grid-cols-3">
+            <div className="grid items-start gap-3 xl:grid-cols-3">
                 <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
-                    <div className="border-b border-slate-100 p-5">
+                    <div className="border-b border-slate-100 p-3">
                         <h2 className="text-lg font-semibold">
                             Shift task report
                         </h2>
@@ -245,7 +245,7 @@ async function ShiftReport({
                     </div>
 
                     {tasks.length === 0 ? (
-                        <p className="px-5 py-10 text-center text-sm text-slate-600">
+                        <p className="px-3 py-5 text-center text-sm text-slate-600">
                             No tasks recorded for this shift.
                         </p>
                     ) : (
@@ -332,9 +332,9 @@ async function ShiftReport({
                     )}
                 </section>
 
-                <aside className="min-w-0 space-y-5">
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
+                <aside className="min-w-0 space-y-3">
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-lg font-semibold">
                                 Email report
                             </h2>
@@ -352,7 +352,7 @@ async function ShiftReport({
                         </p>
 
                         {delivery && (
-                            <dl className="mt-4 space-y-4 border-t border-slate-100 pt-4 text-sm">
+                            <dl className="mt-2 space-y-3 border-t border-slate-100 pt-3 text-sm">
                                 <div>
                                     <dt className="text-xs text-slate-500">
                                         Requested by
@@ -385,19 +385,19 @@ async function ShiftReport({
                         {emailMessage && (
                             <p
                                 role="status"
-                                className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700"
+                                className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-700"
                             >
                                 {emailMessage}
                             </p>
                         )}
 
                         {delivery?.deliveryStatus === "Sent" ? (
-                            <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+                            <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
                                 Accepted for all recipients. Inbox delivery
                                 is not confirmed by the application.
                             </p>
                         ) : delivery && !reportIsPending ? (
-                            <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                            <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                                 A submission already exists. Refresh to
                                 check its status. If unresolved, ask an
                                 administrator to review it before retrying.
@@ -405,7 +405,7 @@ async function ShiftReport({
                         ) : hasEnded ? (
                             <form
                                 action={sendSelectedShiftReport}
-                                className="mt-4"
+                                className="mt-2"
                             >
                                 <input
                                     type="hidden"
@@ -427,7 +427,7 @@ async function ShiftReport({
                                 </p>
                             </form>
                         ) : (
-                            <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                            <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                                 Sending becomes available after this
                                 shift ends.
                             </p>
@@ -437,7 +437,7 @@ async function ShiftReport({
                     {delivery && (
                         <details
                             key={`snapshot-${date}-${shiftName}`}
-                            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                            className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
                         >
                             <summary className="cursor-pointer font-semibold">
                                 {delivery.deliveryStatus === "Sent"
@@ -451,7 +451,7 @@ async function ShiftReport({
                                     : "Saved before sending."} Later task or note changes do not alter this content.
                             </p>
 
-                            <dl className="mt-4 space-y-3 text-sm">
+                            <dl className="mt-2 space-y-2 text-sm">
                                 <div>
                                     <dt className="text-xs font-semibold text-slate-500">
                                         Recipients
@@ -471,7 +471,7 @@ async function ShiftReport({
                                 </div>
                             </dl>
 
-                            <pre className="mt-4 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
+                            <pre className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
                                 {delivery.reportBody}
                             </pre>
                         </details>
@@ -489,7 +489,7 @@ export default function ReportsPage({
 }) {
     return (
         <>
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-2xl font-bold">
                 Shift Reports
             </h1>
 
@@ -502,7 +502,7 @@ export default function ReportsPage({
                 fallback={
                     <p
                         role="status"
-                        className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+                        className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-600"
                     >
                         Loading report…
                     </p>

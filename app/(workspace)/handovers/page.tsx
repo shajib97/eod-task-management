@@ -50,8 +50,8 @@ async function HandoverContent() {
     ];
 
     return (
-        <div className="mt-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="capitalize text-slate-600">
                     {shift.name} shift · {shift.date} · Dhaka time
                 </p>
@@ -64,26 +64,26 @@ async function HandoverContent() {
                 </Link>
             </div>
 
-            <dl className="grid gap-4 sm:grid-cols-3">
+            <dl className="grid grid-cols-3 gap-2">
                 {summary.map((item) => (
                     <div
                         key={item.label}
-                        className={`rounded-xl border border-slate-200 border-t-4 ${item.color} bg-white p-5 shadow-sm`}
+                        className={`rounded-xl border border-slate-200 border-t-4 ${item.color} bg-white p-3 shadow-sm`}
                     >
-                        <dt className="text-sm text-slate-600">
+                        <dt className="text-xs text-slate-600 sm:text-sm">
                             {item.label}
                         </dt>
 
-                        <dd className="mt-2 text-3xl font-bold">
+                        <dd className="mt-1 text-2xl font-bold leading-tight">
                             {item.count}
                         </dd>
                     </div>
                 ))}
             </dl>
 
-            <div className="grid items-start gap-6 xl:grid-cols-3">
-                <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="grid items-start gap-3 xl:grid-cols-3">
+                <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm xl:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <h2 className="text-xl font-semibold">
                             Incoming work
                         </h2>
@@ -98,17 +98,17 @@ async function HandoverContent() {
                     </p>
 
                     {pendingTasks.length === 0 ? (
-                        <p className="mt-5 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">
+                        <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
                             No pending carried-over tasks.
                         </p>
                     ) : (
-                        <ul className="mt-5 space-y-4">
+                        <ul className="mt-3 space-y-3">
                             {pendingTasks.map((task) => (
                                 <li
                                     key={task.id}
-                                    className="rounded-xl border border-slate-200 p-4"
+                                    className="rounded-xl border border-slate-200 p-3"
                                 >
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div className="min-w-0">
                                             <h3 className="font-semibold [overflow-wrap:anywhere]">
                                                 {task.name}
@@ -126,7 +126,7 @@ async function HandoverContent() {
                                         </span>
                                     </div>
 
-                                    <div className="mt-4 rounded-lg bg-slate-50 p-3">
+                                    <div className="mt-2 rounded-lg bg-slate-50 p-3">
                                         <p className="text-xs font-semibold text-slate-600">
                                             Current task note
                                         </p>
@@ -138,7 +138,7 @@ async function HandoverContent() {
                                         </p>
                                     </div>
 
-                                    <div className="mt-4">
+                                    <div className="mt-2">
                                         <Link
                                             href="/shift-tasks"
                                             className="inline-block rounded-lg border border-amber-400 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-amber-50"
@@ -152,14 +152,14 @@ async function HandoverContent() {
                     )}
 
                     {completedTasks.length > 0 && (
-                        <details className="mt-5 border-t border-slate-100 pt-4">
+                        <details className="mt-3 border-t border-slate-100 pt-3">
                             <summary className="cursor-pointer text-sm font-semibold text-emerald-800">
                                 Completed carry-overs ({completedTasks.length})
                             </summary>
 
                             <ul className="mt-3 divide-y divide-slate-100">
                                 {completedTasks.map((task) => (
-                                    <li key={task.id} className="py-3">
+                                    <li key={task.id} className="py-2">
                                         <p className="text-sm font-medium">
                                             {task.name}
                                         </p>
@@ -182,7 +182,7 @@ async function HandoverContent() {
                     )}
                 </section>
 
-                <aside className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <aside className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                     <h2 className="text-xl font-semibold">
                         Handover notes
                     </h2>
@@ -192,11 +192,11 @@ async function HandoverContent() {
                     </p>
 
                     {tasksWithNotes.length === 0 ? (
-                        <p className="mt-5 text-sm text-slate-500">
+                        <p className="mt-3 text-sm text-slate-500">
                             No notes recorded on carried-over tasks.
                         </p>
                     ) : (
-                        <ul className="mt-5 space-y-3">
+                        <ul className="mt-3 space-y-2">
                             {tasksWithNotes.slice(0, 3).map((task) => (
                                 <li
                                     key={task.id}
@@ -226,7 +226,7 @@ async function HandoverContent() {
 
                     <Link
                         href="/shift-tasks"
-                        className="mt-5 block rounded-lg border border-amber-400 px-4 py-2 text-center text-sm font-semibold hover:bg-amber-50"
+                        className="mt-3 block rounded-lg border border-amber-400 px-4 py-2 text-center text-sm font-semibold hover:bg-amber-50"
                     >
                         Review or edit task notes
                     </Link>
@@ -251,7 +251,7 @@ async function HandoverContent() {
 export default function HandoversPage() {
     return (
         <>
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-2xl font-bold">
                 Handovers
             </h1>
 
@@ -263,7 +263,7 @@ export default function HandoversPage() {
                 fallback={
                     <div
                         role="status"
-                        className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm"
+                        className="mt-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm"
                     >
                         Loading handovers…
                     </div>
