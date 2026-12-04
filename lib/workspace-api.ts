@@ -16,7 +16,7 @@ type ShiftTask = {
     completedAtDhaka: string | null;
 };
 
-type ShiftReportTask = {
+export type ShiftReportTask = {
     id: number;
     name: string;
     notes: string | null;
@@ -27,6 +27,16 @@ type ShiftReportTask = {
     nextShiftName: ShiftKey["name"] | null;
 };
 
+export type ReportFormat = "pdf" | "xlsx";
+
+export type ReportSnapshot = {
+    shift: ShiftKey;
+    subject: string;
+    tasks: ShiftReportTask[] | null;
+    legacyText: string | null;
+    revision: string;
+};
+
 type ReportDelivery = {
     deliveryStatus: "Pending" | "Sending" | "Sent" | "Failed" | "Uncertain";
     requestedByEmail: string | null;
@@ -35,6 +45,7 @@ type ReportDelivery = {
     recipientEmails: string;
     reportSubject: string;
     reportBody: string;
+    attachmentFormat: ReportFormat | null;
 };
 
 type TaskTemplate = {
@@ -80,6 +91,10 @@ export function getShiftReport(shift: ShiftKey) {
 
 export function getReportDeliveryStatus(shift: ShiftKey) {
     return requestBackend<ReportDelivery | null>(`/reports/delivery?${shiftQuery(shift.date, shift.name)}`);
+}
+
+export function getReportSnapshot(shift: ShiftKey) {
+    return requestBackend<ReportSnapshot>(`/reports/snapshot?${shiftQuery(shift.date, shift.name)}`);
 }
 
 export function getTaskTemplates() {

@@ -7,7 +7,7 @@ export function backendUrl(path: string) {
     return new URL(path, process.env.BACKEND_URL ?? "http://127.0.0.1:4000");
 }
 
-function fetchWorkspace(path: string, cookie: string | null, body?: Record<string, unknown>) {
+export function fetchWorkspace(path: string, cookie: string | null, body?: Record<string, unknown>) {
     const requestHeaders = new Headers();
     if (cookie) requestHeaders.set("cookie", cookie);
     if (body) requestHeaders.set("content-type", "application/json");

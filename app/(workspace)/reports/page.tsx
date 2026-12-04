@@ -1,13 +1,16 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, type ShiftKey } from "../../../lib/workspace-api";
-import SendReportButton from "../../../components/SendReportButton";
-import { sendSelectedShiftReport } from "./actions";
+import {
+    getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, getReportSnapshot,
+    type ReportSnapshot, type ShiftKey,
+} from "../../../lib/workspace-api";
+import ReportFileControls from "../../../components/ReportFileControls";
 
 type SearchParams = Promise<{
     date?: string | string[];
     shift?: string | string[];
     email?: string | string[];
+    format?: string | string[];
 }>;
 
 function isValidDate(value: string) {
@@ -21,6 +24,52 @@ function isValidDate(value: string) {
         Number(value.slice(0, 4)) >= 1000 &&
         !Number.isNaN(date.getTime()) &&
         date.toISOString().slice(0, 10) === value
+    );
+}
+
+function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
+    const { shift, tasks, legacyText } = snapshot;
+    const headers = ["Task ID", "Task", "Status", "Origin", "Completed at (Dhaka)", "Handed to", "Notes"];
+    return (
+        <>
+            <p className="mb-2 text-sm text-slate-600">
+                {shift.date} · <span className="capitalize">{shift.name} shift</span> · Asia/Dhaka
+            </p>
+            {tasks === null ? (
+                <pre className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm [overflow-wrap:anywhere]">{legacyText}</pre>
+            ) : (
+                <>
+                    <p className="mb-2 text-sm text-slate-600">
+                        Total: {tasks.length} · Completed: {tasks.filter(task => task.reportStatus === "Completed").length}
+                        {" · "}Pending: {tasks.filter(task => task.reportStatus === "Pending").length}
+                        {" · "}Handed over: {tasks.filter(task => task.reportStatus === "Handed over").length}
+                    </p>
+                    {tasks.length ? (
+                        <div className="overflow-x-auto rounded-lg border border-slate-200">
+                            <table className="table w-full">
+                                <caption className="sr-only">Shift report worksheet</caption>
+                                <thead className="bg-slate-50 text-slate-600">
+                                    <tr>{headers.map(label => <th key={label} scope="col">{label}</th>)}</tr>
+                                </thead>
+                                <tbody>
+                                    {tasks.map((task, index) => (
+                                        <tr key={`${task.id}-${index}`}>
+                                            <td>{task.id}</td>
+                                            <td className="min-w-40 font-medium [overflow-wrap:anywhere]">{task.name}</td>
+                                            <td className="whitespace-nowrap">{task.reportStatus}</td>
+                                            <td>{task.carriedIn ? "Earlier shift" : "Current shift"}</td>
+                                            <td>{task.completedAtDhaka}</td>
+                                            <td>{[task.nextShiftDate, task.nextShiftName].filter(Boolean).join(" ")}</td>
+                                            <td className="min-w-44 whitespace-pre-wrap [overflow-wrap:anywhere]">{task.notes}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : <p className="text-sm text-slate-600">No tasks recorded for this shift.</p>}
+                </>
+            )}
+        </>
     );
 }
 
@@ -62,8 +111,9 @@ async function ShiftReport({
                 ? `${date} · 3:00 PM – 10:00 PM`
                 : `${date} · 10:00 PM → ${nextDate} · 8:00 AM`;
 
-    const tasks = await getShiftReport(selectedShift);
-    const delivery = await getReportDeliveryStatus(selectedShift);
+    const [tasks, delivery, snapshot] = await Promise.all([
+        getShiftReport(selectedShift), getReportDeliveryStatus(selectedShift), getReportSnapshot(selectedShift),
+    ]);
 
     const shiftOrder = {
         morning: 0,
@@ -77,6 +127,10 @@ async function ShiftReport({
             shiftOrder[shiftName] < shiftOrder[current.name]);
 
     const reportIsPending = delivery?.deliveryStatus === "Pending";
+    const canSend = hasEnded && (!delivery || reportIsPending);
+    const initialFormat = params.format === "xlsx" || params.format === "pdf"
+        ? params.format
+        : delivery?.attachmentFormat ?? "pdf";
     const deliveryLabels = {
         Pending: "Queued",
         Sending: "Awaiting confirmation",
@@ -102,6 +156,9 @@ async function ShiftReport({
         smtp: "Email sending is not configured correctly. Contact an administrator.",
         failed: "Submission could not be completed. Check its saved status before retrying.",
         invalid: "The selected date or shift is invalid.",
+        "invalid-format": "Choose PDF or Excel before sending.",
+        changed: "The report changed since you opened this page. Review the updated preview before sending.",
+        "too-large": "The selected file exceeds 10 MB. Try the other format.",
     };
 
     const emailMessage =
@@ -336,7 +393,7 @@ async function ShiftReport({
                     <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-lg font-semibold">
-                                Email report
+                                Report files and email
                             </h2>
 
                             <span
@@ -346,13 +403,31 @@ async function ShiftReport({
                             </span>
                         </div>
 
-                        <p className="mt-3 text-sm leading-6 text-slate-600">
-                            An officer sends this report manually after
-                            the shift ends.
+                        <p className="mt-1 text-sm text-slate-600">
+                            {delivery ? "Files use the saved report snapshot." : "Files use the current shift data."}
                         </p>
+
+                        <ReportFileControls
+                            key={`${date}-${shiftName}-${initialFormat}`}
+                            shift={selectedShift}
+                            revision={snapshot.revision}
+                            initialFormat={initialFormat}
+                            canSend={canSend}
+                            excelPreview={<ExcelReportPreview snapshot={snapshot} />}
+                        />
 
                         {delivery && (
                             <dl className="mt-2 space-y-3 border-t border-slate-100 pt-3 text-sm">
+                                {!reportIsPending && (
+                                    <div>
+                                        <dt className="text-xs text-slate-500">Delivery format</dt>
+                                        <dd className="mt-1 font-medium">
+                                            {delivery.attachmentFormat === "pdf" ? "PDF"
+                                                : delivery.attachmentFormat === "xlsx" ? "Excel"
+                                                    : "Plain text"}
+                                        </dd>
+                                    </div>
+                                )}
                                 <div>
                                     <dt className="text-xs text-slate-500">
                                         Requested by
@@ -402,30 +477,12 @@ async function ShiftReport({
                                 check its status. If unresolved, ask an
                                 administrator to review it before retrying.
                             </p>
-                        ) : hasEnded ? (
-                            <form
-                                action={sendSelectedShiftReport}
-                                className="mt-2"
-                            >
-                                <input
-                                    type="hidden"
-                                    name="date"
-                                    value={date}
-                                />
-                                <input
-                                    type="hidden"
-                                    name="shift"
-                                    value={shiftName}
-                                />
-
-                                <SendReportButton />
-
-                                <p className="mt-2 text-xs leading-5 text-slate-500">
-                                    {reportIsPending
-                                        ? "Sends the saved report to its original recipients."
-                                        : "Sends to the recipients configured by your administrator."}
-                                </p>
-                            </form>
+                        ) : canSend ? (
+                            <p className="mt-2 text-xs leading-5 text-slate-500">
+                                {reportIsPending
+                                    ? "Sends the saved report to its original recipients."
+                                    : "Sends to the recipients configured by your administrator."}
+                            </p>
                         ) : (
                             <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                                 Sending becomes available after this
@@ -441,8 +498,8 @@ async function ShiftReport({
                         >
                             <summary className="cursor-pointer font-semibold">
                                 {delivery.deliveryStatus === "Sent"
-                                    ? "View sent report"
-                                    : "View saved report snapshot"}
+                                    ? "View sent report details"
+                                    : "View saved report details"}
                             </summary>
 
                             <p className="mt-3 text-xs leading-5 text-slate-500">
@@ -471,9 +528,6 @@ async function ShiftReport({
                                 </div>
                             </dl>
 
-                            <pre className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
-                                {delivery.reportBody}
-                            </pre>
                         </details>
                     )}
                 </aside>

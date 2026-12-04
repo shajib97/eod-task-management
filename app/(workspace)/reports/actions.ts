@@ -12,6 +12,8 @@ export async function sendSelectedShiftReport(formData: FormData) {
         query.set("date", shift.date);
         query.set("shift", shift.name);
     }
+    const format = formData.get("format");
+    if (format === "pdf" || format === "xlsx") query.set("format", format);
     query.set("email", status);
     if (shift && status !== "not-ended") revalidatePath("/reports");
     redirect(`/reports?${query}`);

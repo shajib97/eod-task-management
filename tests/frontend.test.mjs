@@ -7,11 +7,24 @@ import { test } from "node:test";
 test("home sign-in, workspace preferences, response headers and trusted auth forwarding", { timeout: 20000 }, async (t) => {
     let authHeaders;
     let auditQuery;
+    let reportFileRequest;
     const backend = createServer((request, response) => {
         if (request.url === "/api/auth/ok") authHeaders = request.headers;
         response.setHeader("content-type", "application/json");
         const path = request.url?.split("?")[0];
         if (path === "/api/workspace/audit-events") auditQuery = new URL(request.url, "http://localhost").searchParams;
+        if (path === "/api/workspace/reports/file") {
+            if (!request.headers.cookie?.includes("fixture=session")) {
+                response.statusCode = 401;
+                response.end(JSON.stringify({ code: "SIGN_IN_REQUIRED" }));
+                return;
+            }
+            reportFileRequest = new URL(request.url, "http://localhost").searchParams;
+            response.setHeader("content-type", "application/pdf");
+            response.setHeader("content-disposition", 'inline; filename="fixture.pdf"');
+            response.end("%PDF-fixture");
+            return;
+        }
         const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "admin", remainingMs: 900_000 };
         if (path === "/api/workspace/session" && !request.headers.cookie?.includes("fixture=session")) {
             response.statusCode = 401;
@@ -22,7 +35,11 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             : path === "/api/workspace/shifts/current" ? { date: "2026-11-27", name: "morning" }
             : path === "/api/workspace/reports/delivery" ? {
                 deliveryStatus: "Pending", recipientEmails: "original@example.test",
-                reportSubject: "Queued report", reportBody: "Saved content",
+                reportSubject: "Queued report", reportBody: "Saved content", attachmentFormat: null,
+            }
+            : path === "/api/workspace/reports/snapshot" ? {
+                shift: { date: "2020-01-01", name: "night" }, subject: "Queued report",
+                tasks: null, legacyText: "Saved content", revision: "a".repeat(64),
             }
             : path === "/api/workspace/users" ? [{ email: "pending@example.test", role: "operator", is_active: 1, accountReady: 0 }]
             : path === "/api/workspace/audit-events" ? {
@@ -109,8 +126,24 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.equal(reportPage.status, 200);
     const reportHtml = await reportPage.text();
     assert.match(reportHtml, />Queued</);
-    assert.match(reportHtml, /Send report by email/);
+    assert.match(reportHtml, /Preview PDF/);
+    assert.match(reportHtml, /Download PDF/);
+    assert.match(reportHtml, /Send PDF by email/);
     assert.match(reportHtml, /Sends the saved report to its original recipients/);
+    const excelPage = await fetch(base + "/reports?date=2020-01-01&shift=night&format=xlsx", { headers: { cookie: "fixture=session" } });
+    const excelHtml = await excelPage.text();
+    assert.match(excelHtml, /Preview Excel/);
+    assert.match(excelHtml, /Download Excel/);
+    assert.match(excelHtml, /Send Excel by email/);
+    const filePath = "/api/reports/file?date=2020-01-01&shift=night&format=pdf&view=inline";
+    assert.equal((await fetch(base + filePath)).status, 401);
+    const reportFile = await fetch(base + filePath, { headers: { cookie: "fixture=session" } });
+    assert.equal(reportFile.status, 200);
+    assert.equal(reportFile.headers.get("content-disposition"), 'inline; filename="fixture.pdf"');
+    assert.equal(reportFile.headers.get("cache-control"), "private, no-store");
+    assert.equal(await reportFile.text(), "%PDF-fixture");
+    assert.equal(reportFileRequest.get("format"), "pdf");
+    assert.equal(reportFileRequest.get("view"), "inline");
 
     const auditPage = await fetch(base + "/audit-log?category=tasks&outcome=success", { headers: { cookie: "fixture=session" } });
     assert.equal(auditPage.status, 200);
