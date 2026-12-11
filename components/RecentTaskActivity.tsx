@@ -35,6 +35,7 @@ export default async function RecentTaskActivity() {
                     {entries.map((entry) => {
                         const completed =
                             entry.newStatus === "Completed";
+                        const blocked = entry.newStatus === "Blocked";
 
                         return (
                             <li
@@ -45,7 +46,7 @@ export default async function RecentTaskActivity() {
                                     aria-hidden="true"
                                     className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${completed
                                         ? "bg-emerald-500"
-                                        : "bg-amber-500"
+                                        : blocked ? "bg-red-600" : "bg-amber-500"
                                         }`}
                                 />
 
@@ -57,7 +58,7 @@ export default async function RecentTaskActivity() {
                                         </span>{" "}
                                         {completed
                                             ? "completed a task"
-                                            : "changed task status to Pending"}
+                                            : blocked ? "marked a task as blocked" : "changed task status to Pending"}
                                     </p>
 
                                     <p className="mt-1 text-sm text-slate-600 [overflow-wrap:anywhere]">

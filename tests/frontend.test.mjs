@@ -33,6 +33,13 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
         }
         const data = path === "/api/workspace/session" || path === "/api/workspace/session/admin" ? session
             : path === "/api/workspace/shifts/current" ? { date: "2026-11-27", name: "morning" }
+            : path === "/api/workspace/tasks" ? [{
+                id: 7, name: "Follow-up fixture", notes: null, status: "Blocked", carriedOver: 1,
+                completedAtDhaka: null, ownerId: "fixture", ownerEmail: "user@example.test",
+                dueAtDhaka: "2026-11-27T09:30", isOverdue: 1, blockerReason: "Awaiting verification",
+                blockerTicket: "INC-123", followUpRevision: 1,
+            }]
+            : path === "/api/workspace/tasks/assignees" ? [{ id: "fixture", email: "user@example.test" }]
             : path === "/api/workspace/reports/delivery" ? {
                 deliveryStatus: "Pending", recipientEmails: "original@example.test",
                 reportSubject: "Queued report", reportBody: "Saved content", attachmentFormat: null,
@@ -108,6 +115,17 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.ok(!signIn.includes('role="switch"'));
     assert.ok(!signIn.includes('href="/sign-up"'));
     assert.match(signIn, /Ask your EOD administrator for an invitation/);
+
+    for (const path of ["/shift-tasks", "/handovers"]) {
+        const followUp = await fetch(base + path, { headers: { cookie: "fixture=session" } });
+        assert.equal(followUp.status, 200);
+        const html = await followUp.text();
+        assert.match(html, />Blocked</);
+        assert.match(html, /INC-123/);
+        assert.match(html, /2026-11-27T09:30\+06:00/);
+        assert.match(html, /user@example\.test/);
+        if (path === "/shift-tasks") assert.match(html, />Edit follow-up</);
+    }
 
     const legacySignup = await fetch(base + "/sign-up", { redirect: "manual" });
     assert.equal(legacySignup.status, 307);

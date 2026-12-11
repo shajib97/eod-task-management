@@ -5,6 +5,8 @@ import {
     type ReportSnapshot, type ShiftKey,
 } from "../../../lib/workspace-api";
 import ReportFileControls from "../../../components/ReportFileControls";
+import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
+import TaskStatusBadge from "../../../components/TaskStatusBadge";
 
 type SearchParams = Promise<{
     date?: string | string[];
@@ -29,7 +31,7 @@ function isValidDate(value: string) {
 
 function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
     const { shift, tasks, legacyText } = snapshot;
-    const headers = ["Task ID", "Task", "Status", "Origin", "Completed at (Dhaka)", "Handed to", "Notes"];
+    const headers = ["Task ID", "Task", "Status", "Origin", "Completed at (Dhaka)", "Handed to", "Owner", "Due (Dhaka)", "Blocker", "Ticket", "Notes"];
     return (
         <>
             <p className="mb-2 text-sm text-slate-600">
@@ -42,6 +44,7 @@ function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
                     <p className="mb-2 text-sm text-slate-600">
                         Total: {tasks.length} · Completed: {tasks.filter(task => task.reportStatus === "Completed").length}
                         {" · "}Pending: {tasks.filter(task => task.reportStatus === "Pending").length}
+                        {" · "}Blocked: {tasks.filter(task => task.reportStatus === "Blocked").length}
                         {" · "}Handed over: {tasks.filter(task => task.reportStatus === "Handed over").length}
                     </p>
                     {tasks.length ? (
@@ -60,6 +63,10 @@ function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
                                             <td>{task.carriedIn ? "Earlier shift" : "Current shift"}</td>
                                             <td>{task.completedAtDhaka}</td>
                                             <td>{[task.nextShiftDate, task.nextShiftName].filter(Boolean).join(" ")}</td>
+                                            <td className="min-w-36 [overflow-wrap:anywhere]">{task.ownerEmail}</td>
+                                            <td className="whitespace-nowrap">{task.dueAtDhaka?.replace("T", " ")}</td>
+                                            <td className="min-w-44 whitespace-pre-wrap [overflow-wrap:anywhere]">{task.blockerReason}</td>
+                                            <td className="min-w-28 [overflow-wrap:anywhere]">{task.blockerTicket}</td>
                                             <td className="min-w-44 whitespace-pre-wrap [overflow-wrap:anywhere]">{task.notes}</td>
                                         </tr>
                                     ))}
@@ -188,6 +195,11 @@ async function ShiftReport({
             accent: "border-orange-400",
         },
         {
+            label: "Blocked",
+            count: tasks.filter(task => task.reportStatus === "Blocked").length,
+            accent: "border-red-200",
+        },
+        {
             label: "Handed over",
             count: tasks.filter(
                 (task) => task.reportStatus === "Handed over",
@@ -270,7 +282,7 @@ async function ShiftReport({
                     </span>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-5">
                     {summary.map((item) => (
                         <div
                             key={item.label}
@@ -320,69 +332,57 @@ async function ShiftReport({
                                 </thead>
 
                                 <tbody>
-                                    {tasks.map((task) => {
-                                        const badgeClass =
-                                            task.reportStatus === "Completed"
-                                                ? "badge-success"
-                                                : task.reportStatus === "Pending"
-                                                    ? "badge-warning"
-                                                    : "badge-info";
+                                    {tasks.map(task => (
+                                        <tr key={task.id}>
+                                            <td className="min-w-56 align-top">
+                                                <p className="font-medium">
+                                                    {task.name}
+                                                </p>
 
-                                        return (
-                                            <tr key={task.id}>
-                                                <td className="min-w-56 align-top">
-                                                    <p className="font-medium">
-                                                        {task.name}
+                                                {Boolean(task.carriedIn) && (
+                                                    <p className="mt-1 text-xs text-blue-700">
+                                                        Received from an earlier shift
                                                     </p>
+                                                )}
+                                                <TaskFollowUpSummary task={task} />
 
-                                                    {Boolean(task.carriedIn) && (
-                                                        <p className="mt-1 text-xs text-blue-700">
-                                                            Received from an earlier shift
+                                                {task.notes && (
+                                                    <details className="mt-2">
+                                                        <summary className="cursor-pointer text-xs font-medium text-slate-600">
+                                                            View current note
+                                                        </summary>
+
+                                                        <p className="mt-2 whitespace-pre-wrap rounded-lg bg-amber-50 p-3 text-sm text-slate-700 [overflow-wrap:anywhere]">
+                                                            {task.notes}
                                                         </p>
-                                                    )}
+                                                    </details>
+                                                )}
+                                            </td>
 
-                                                    {task.notes && (
-                                                        <details className="mt-2">
-                                                            <summary className="cursor-pointer text-xs font-medium text-slate-600">
-                                                                View current note
-                                                            </summary>
+                                            <td className="align-top">
+                                                <TaskStatusBadge status={task.reportStatus} />
+                                            </td>
 
-                                                            <p className="mt-2 whitespace-pre-wrap rounded-lg bg-amber-50 p-3 text-sm text-slate-700 [overflow-wrap:anywhere]">
-                                                                {task.notes}
-                                                            </p>
-                                                        </details>
-                                                    )}
-                                                </td>
+                                            <td className="min-w-40 align-top text-xs text-slate-600">
+                                                {task.completedAtDhaka ?? "—"}
+                                            </td>
 
-                                                <td className="align-top">
-                                                    <span
-                                                        className={`badge whitespace-nowrap ${badgeClass}`}
-                                                    >
-                                                        {task.reportStatus}
-                                                    </span>
-                                                </td>
-
-                                                <td className="min-w-40 align-top text-xs text-slate-600">
-                                                    {task.completedAtDhaka ?? "—"}
-                                                </td>
-
-                                                <td className="min-w-32 align-top text-xs text-slate-600">
-                                                    {task.nextShiftName ? (
-                                                        <>
-                                                            <p className="capitalize">
-                                                                {task.nextShiftName}
-                                                            </p>
-                                                            <p className="mt-1">
-                                                                {task.nextShiftDate}
-                                                            </p>
-                                                        </>
-                                                    ) : (
-                                                        "—"
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
+                                            <td className="min-w-32 align-top text-xs text-slate-600">
+                                                {task.nextShiftName ? (
+                                                    <>
+                                                        <p className="capitalize">
+                                                            {task.nextShiftName}
+                                                        </p>
+                                                        <p className="mt-1">
+                                                            {task.nextShiftDate}
+                                                        </p>
+                                                    </>
+                                                ) : (
+                                                    "—"
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>

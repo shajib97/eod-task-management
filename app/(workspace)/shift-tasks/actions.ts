@@ -14,8 +14,19 @@ export async function addTask(formData: FormData) {
 
 export async function updateTaskStatus(formData: FormData) {
     await mutate<void>("/tasks/status", formData);
+    revalidateTaskChanges();
+}
+
+export async function updateTaskFollowUp(formData: FormData) {
+    const result = await mutate<{ success: boolean; message: string }>("/tasks/follow-up", formData);
+    if (result.success) revalidateTaskChanges();
+    return result;
+}
+
+function revalidateTaskChanges() {
     revalidatePath("/shift-tasks");
     revalidatePath("/dashboard");
+    revalidatePath("/handovers");
     revalidatePath("/reports");
     revalidatePath("/task-history");
     revalidatePath("/audit-log");

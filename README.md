@@ -6,8 +6,8 @@ The Next.js frontend uses a standalone Node.js and Express project at `C:\projec
 
 | Area | What it does |
 | --- | --- |
-| Dashboard and shift tasks | Show the current Dhaka shift, generate its checklist, add tasks, mark tasks complete or pending, and edit notes. |
-| Handovers and task history | Show carried-over work, transfer history, and who changed task statuses. |
+| Dashboard and shift tasks | Show the current Dhaka shift, generate its checklist, and manage tasks, notes, owners, Dhaka due times, and blockers. |
+| Handovers and task history | Show carried-over work with its owner, due time, and blocker, plus transfer history and who changed task statuses. |
 | Reports | Review a shift report, preview and download PDF or Excel files, and send the selected file after the shift ends. |
 | Administration | Manage approved users, task templates, and report email recipients. |
 | Audit Log | Admins can review sign-ins, access changes, shift tasks, report delivery, settings changes, and audit log access. Filter by category, outcome, actor email, request ID, and Dhaka date. |
@@ -57,7 +57,7 @@ Repoint any already configured scheduled jobs to the backend commands in the [ba
 
 Set the same server-only `AUTH_PROXY_SECRET` of at least 32 bytes in Next.js and Express. Set `AUTH_CLIENT_IP_HEADER` in Next.js to the name of a header supplied by your trusted reverse proxy. The proxy must overwrite this header with exactly one validated client IP on every request, and Next.js must be reachable only through that proxy. For example, for an Nginx ingress that connects directly to clients, configure `proxy_set_header X-EOD-Ingress-IP $remote_addr;` and set `AUTH_CLIENT_IP_HEADER=x-eod-ingress-ip`. For a proxy behind another load balancer, configure the ingress to resolve the client IP using that trusted load balancer's settings.
 
-Apply all pending backend schema migrations, including `003-audit-events.sql` and `004-report-attachments.sql`, before deploying the backend and frontend. Keep the Express listener private and configure SMTP for invitation and password recovery emails. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
+Apply all pending backend schema migrations, including `005-task-follow-up.sql`, before deploying the backend and frontend. Keep the Express listener private and configure SMTP for invitation and password recovery emails. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
 
 ## Checks
 

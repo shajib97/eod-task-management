@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCurrentShiftKey, getShiftTasks } from "../../../lib/workspace-api";
 import RecentTaskActivity from "../../../components/RecentTaskActivity";
+import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
+import TaskStatusBadge from "../../../components/TaskStatusBadge";
 
 async function DashboardOverview() {
     await connection();
@@ -14,16 +16,17 @@ async function DashboardOverview() {
         (task) => task.status === "Completed",
     );
 
-    const pendingTasks = tasks.filter(
-        (task) => task.status === "Pending",
+    const openTasks = tasks.filter(
+        (task) => task.status !== "Completed",
     );
 
     const carriedOverTasks = tasks.filter(
         (task) => Boolean(task.carriedOver),
     );
 
-    const attentionTasks = pendingTasks.filter(
-        (task) => Boolean(task.carriedOver),
+    const openCarryOvers = openTasks.filter(task => Boolean(task.carriedOver));
+    const attentionTasks = openTasks.filter(
+        (task) => task.isOverdue || task.status === "Blocked" || task.carriedOver,
     );
 
     const completionRate =
@@ -42,8 +45,8 @@ async function DashboardOverview() {
             countColor: "text-slate-900",
         },
         {
-            label: "Pending",
-            count: pendingTasks.length,
+            label: "Open",
+            count: openTasks.length,
             description: "Awaiting completion",
             accent: "border-orange-400",
             countColor: "text-orange-700",
@@ -119,12 +122,12 @@ async function DashboardOverview() {
                         </div>
 
                         <p className="mt-1 text-sm text-slate-500">
-                            Unfinished tasks received from previous shifts.
+                            Overdue, blocked, and unfinished carried-over tasks.
                         </p>
 
                         {attentionTasks.length === 0 ? (
                             <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
-                                No pending carried-over tasks.
+                                No tasks need attention.
                             </p>
                         ) : (
                             <ul className="mt-2 space-y-2">
@@ -138,14 +141,11 @@ async function DashboardOverview() {
                                                 {task.name}
                                             </p>
 
-                                            <span className="badge badge-warning">
-                                                Pending
-                                            </span>
+                                            <TaskStatusBadge status={task.status} />
                                         </div>
 
-                                        <p className="mt-1 text-sm text-slate-600">
-                                            Carried over and awaiting completion.
-                                        </p>
+                                        {Boolean(task.carriedOver) && <p className="mt-1 text-xs text-slate-600">Carried over</p>}
+                                        <TaskFollowUpSummary task={task} />
 
                                         {task.notes && (
                                             <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 [overflow-wrap:anywhere]">
@@ -160,7 +160,7 @@ async function DashboardOverview() {
                         {attentionTasks.length > 5 && (
                             <p className="mt-3 text-sm text-slate-500">
                                 Showing 5 of {attentionTasks.length} tasks.
-                                Open Handovers to review the rest.
+                                Open Shift Tasks to review the rest.
                             </p>
                         )}
                     </section>
@@ -231,14 +231,7 @@ async function DashboardOverview() {
                                                 </td>
 
                                                 <td className="align-top">
-                                                    <span
-                                                        className={`badge ${task.status === "Completed"
-                                                            ? "badge-success"
-                                                            : "badge-warning"
-                                                            }`}
-                                                    >
-                                                        {task.status}
-                                                    </span>
+                                                    <TaskStatusBadge status={task.status} />
                                                 </td>
 
                                                 <td className="min-w-44 align-top text-sm text-slate-600">
@@ -301,16 +294,16 @@ async function DashboardOverview() {
                                     Remaining tasks
                                 </dt>
                                 <dd className="font-semibold">
-                                    {pendingTasks.length}
+                                    {openTasks.length}
                                 </dd>
                             </div>
 
                             <div className="flex justify-between gap-2">
                                 <dt className="text-slate-600">
-                                    Pending carry-overs
+                                    Open carry-overs
                                 </dt>
                                 <dd className="font-semibold">
-                                    {attentionTasks.length}
+                                    {openCarryOvers.length}
                                 </dd>
                             </div>
                         </dl>

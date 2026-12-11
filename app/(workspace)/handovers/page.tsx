@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { getHandovers } from "../../../lib/workspace-api";
 import { requireOperator } from "../../../lib/permissions";
 import { getCurrentShiftKey, getShiftTasks } from "../../../lib/workspace-api";
+import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
+import TaskStatusBadge from "../../../components/TaskStatusBadge";
 import HandoverTransferHistory from "../../../components/HandoverTransferHistory";
 
 async function HandoverContent() {
@@ -17,8 +19,8 @@ async function HandoverContent() {
         (task) => Boolean(task.carriedOver),
     );
 
-    const pendingTasks = carriedTasks.filter(
-        (task) => task.status === "Pending",
+    const openTasks = carriedTasks.filter(
+        (task) => task.status !== "Completed",
     );
 
     const completedTasks = carriedTasks.filter(
@@ -38,8 +40,8 @@ async function HandoverContent() {
             color: "border-blue-400",
         },
         {
-            label: "Pending",
-            count: pendingTasks.length,
+            label: "Open",
+            count: openTasks.length,
             color: "border-amber-400",
         },
         {
@@ -89,7 +91,7 @@ async function HandoverContent() {
                         </h2>
 
                         <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-                            {pendingTasks.length} pending
+                            {openTasks.length} open
                         </span>
                     </div>
 
@@ -97,13 +99,13 @@ async function HandoverContent() {
                         Unfinished carried-over tasks in the current shift.
                     </p>
 
-                    {pendingTasks.length === 0 ? (
+                    {openTasks.length === 0 ? (
                         <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
-                            No pending carried-over tasks.
+                            No unfinished carried-over tasks.
                         </p>
                     ) : (
                         <ul className="mt-3 space-y-3">
-                            {pendingTasks.map((task) => (
+                            {openTasks.map((task) => (
                                 <li
                                     key={task.id}
                                     className="rounded-xl border border-slate-200 p-3"
@@ -121,10 +123,9 @@ async function HandoverContent() {
                                             </p>
                                         </div>
 
-                                        <span className="badge badge-warning">
-                                            Pending
-                                        </span>
+                                        <TaskStatusBadge status={task.status} />
                                     </div>
+                                    <TaskFollowUpSummary task={task} />
 
                                     <div className="mt-2 rounded-lg bg-slate-50 p-3">
                                         <p className="text-xs font-semibold text-slate-600">

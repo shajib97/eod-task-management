@@ -2,25 +2,21 @@
 
 import { useState } from "react";
 import TaskNotes from "./TaskNotes";
+import TaskFollowUpEditor from "./TaskFollowUpEditor";
+import TaskStatusBadge from "./TaskStatusBadge";
+import type { ShiftTask, TaskAssignee } from "../lib/workspace-api";
 import SubmitButton from "./SubmitButton";
 import { updateTaskStatus } from "../app/(workspace)/shift-tasks/actions";
 
-interface Task {
-    id: number;
-    name: string;
-    notes: string | null;
-    status: "Pending" | "Completed";
-    carriedOver: number;
-    completedAtDhaka: string | null;
-}
-
 interface Props {
-    tasks: Task[];
+    tasks: ShiftTask[];
+    assignees: TaskAssignee[];
     shiftLabel: string;
 }
 
 export default function ShiftTaskWorkspace({
     tasks,
+    assignees,
     shiftLabel,
 }: Props) {
     const [search, setSearch] = useState("");
@@ -33,7 +29,9 @@ export default function ShiftTaskWorkspace({
 
         const matchesSearch =
             task.name.toLowerCase().includes(query) ||
-            (task.notes ?? "").toLowerCase().includes(query);
+            (task.notes ?? "").toLowerCase().includes(query) ||
+            (task.ownerEmail ?? "").toLowerCase().includes(query) ||
+            (task.blockerTicket ?? "").toLowerCase().includes(query);
 
         const matchesStatus =
             status === "All" || task.status === status;
@@ -75,7 +73,7 @@ export default function ShiftTaskWorkspace({
                             onChange={(event) =>
                                 setSearch(event.target.value)
                             }
-                            placeholder="Search task names or notes…"
+                            placeholder="Search tasks, notes, owners, or tickets"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-100"
                         />
                     </label>
@@ -94,6 +92,7 @@ export default function ShiftTaskWorkspace({
                         >
                             <option value="All">All statuses</option>
                             <option value="Pending">Pending</option>
+                            <option value="Blocked">Blocked</option>
                             <option value="Completed">Completed</option>
                         </select>
                     </label>
@@ -207,6 +206,8 @@ export default function ShiftTaskWorkspace({
                                                     <p className="mt-1 text-xs text-slate-500">
                                                         Task #{task.id}
                                                     </p>
+                                                    {task.ownerEmail && <p className="mt-1 text-xs text-slate-600 [overflow-wrap:anywhere]">{task.ownerEmail}</p>}
+                                                    {Boolean(task.isOverdue) && <p className="mt-1 text-xs font-semibold text-red-700">Overdue</p>}
                                                 </td>
 
                                                 <td className="align-top text-xs text-slate-600">
@@ -216,14 +217,7 @@ export default function ShiftTaskWorkspace({
                                                 </td>
 
                                                 <td className="align-top">
-                                                    <span
-                                                        className={`badge whitespace-nowrap ${task.status === "Completed"
-                                                            ? "badge-success"
-                                                            : "badge-warning"
-                                                            }`}
-                                                    >
-                                                        {task.status}
-                                                    </span>
+                                                    <TaskStatusBadge status={task.status} />
                                                 </td>
 
                                                 <td className="align-top">
@@ -274,14 +268,7 @@ export default function ShiftTaskWorkspace({
                                     </dt>
 
                                     <dd className="mt-1">
-                                        <span
-                                            className={`badge ${selectedTask.status === "Completed"
-                                                    ? "badge-success"
-                                                    : "badge-warning"
-                                                }`}
-                                        >
-                                            {selectedTask.status}
-                                        </span>
+                                        <TaskStatusBadge status={selectedTask.status} />
                                     </dd>
                                 </div>
 
@@ -319,6 +306,7 @@ export default function ShiftTaskWorkspace({
                                     </div>
                                 )}
                             </dl>
+                            <TaskFollowUpEditor key={selectedTask.id} task={selectedTask} assignees={assignees} />
                         </>
                     ) : (
                         <p className="py-4 text-center text-sm text-slate-500">

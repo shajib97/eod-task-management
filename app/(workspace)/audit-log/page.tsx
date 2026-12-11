@@ -35,6 +35,7 @@ const actionLabels: Record<string, string> = {
     "tasks.created": "Task created",
     "tasks.status_changed": "Task status changed",
     "tasks.notes_changed": "Task notes changed",
+    "tasks.follow_up_changed": "Task follow-up changed",
     "tasks.checklist_generated": "Checklist generation",
     "tasks.handed_over": "Tasks handed over",
     "templates.created": "Template created",
@@ -58,7 +59,8 @@ function readable(value: string) {
 function eventLabel(event: AuditEvent) {
     if (event.action === "tasks.status_changed") {
         if (event.details.to === "Completed") return "Task completed";
-        if (event.details.to === "Pending") return "Task reopened";
+        if (event.details.to === "Blocked") return "Task blocked";
+        if (event.details.to === "Pending") return event.details.from === "Blocked" ? "Task unblocked" : "Task reopened";
     }
     return actionLabels[event.action] ?? event.action;
 }

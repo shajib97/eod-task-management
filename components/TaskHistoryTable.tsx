@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import TaskStatusBadge from "./TaskStatusBadge";
+import type { TaskStatus } from "../lib/workspace-api";
 
 export interface TaskHistoryItem {
     id: number;
     taskId: number;
     taskName: string;
-    previousStatus: string;
-    newStatus: string;
+    previousStatus: TaskStatus;
+    newStatus: TaskStatus;
     shiftDate: string;
     shiftName: string;
     changedAtDhaka: string | null;
@@ -106,6 +108,7 @@ export default function TaskHistoryTable({
                     >
                         <option value="All">All statuses</option>
                         <option value="Completed">Completed</option>
+                        <option value="Blocked">Blocked</option>
                         <option value="Pending">Pending / reopened</option>
                     </select>
                 </label>
@@ -174,14 +177,7 @@ export default function TaskHistoryTable({
                                         </td>
 
                                         <td className="align-top">
-                                            <span
-                                                className={`badge whitespace-nowrap ${entry.newStatus === "Completed"
-                                                        ? "badge-success"
-                                                        : "badge-warning"
-                                                    }`}
-                                            >
-                                                {entry.newStatus}
-                                            </span>
+                                            <TaskStatusBadge status={entry.newStatus} />
                                         </td>
 
                                         <td className="min-w-36 align-top">

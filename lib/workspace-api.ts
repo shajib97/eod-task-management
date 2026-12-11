@@ -7,24 +7,38 @@ export type ShiftKey = {
     name: "morning" | "evening" | "night";
 };
 
-type ShiftTask = {
+export type TaskStatus = "Pending" | "Completed" | "Blocked";
+export type TaskAssignee = { id: string; email: string };
+
+export type ShiftTask = {
     id: number;
     name: string;
     notes: string | null;
-    status: "Pending" | "Completed";
+    status: TaskStatus;
     carriedOver: number;
     completedAtDhaka: string | null;
+    ownerId: string | null;
+    ownerEmail: string | null;
+    dueAtDhaka: string | null;
+    isOverdue: number;
+    blockerReason: string | null;
+    blockerTicket: string | null;
+    followUpRevision: number;
 };
 
 export type ShiftReportTask = {
     id: number;
     name: string;
     notes: string | null;
-    reportStatus: "Pending" | "Completed" | "Handed over";
+    reportStatus: TaskStatus | "Handed over";
     carriedIn: number;
     completedAtDhaka: string | null;
     nextShiftDate: string | null;
     nextShiftName: ShiftKey["name"] | null;
+    ownerEmail?: string | null;
+    dueAtDhaka?: string | null;
+    blockerReason?: string | null;
+    blockerTicket?: string | null;
 };
 
 export type ReportFormat = "pdf" | "xlsx";
@@ -83,6 +97,10 @@ export const getCurrentShiftKey = cache(() => requestBackend<ShiftKey>("/shifts/
 
 export function getShiftTasks(date: string, name: ShiftKey["name"]) {
     return requestBackend<ShiftTask[]>(`/tasks?${shiftQuery(date, name)}`);
+}
+
+export function getTaskAssignees() {
+    return requestBackend<TaskAssignee[]>("/tasks/assignees");
 }
 
 export function getShiftReport(shift: ShiftKey) {

@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import SubmitButton from "../../../components/SubmitButton";
 import ShiftTaskWorkspace from "../../../components/ShiftTaskWorkspace";
-import { getCurrentShiftKey, getShiftTasks } from "../../../lib/workspace-api";
+import { getCurrentShiftKey, getShiftTasks, getTaskAssignees } from "../../../lib/workspace-api";
 import {
     addTask,
     generateShiftChecklist,
@@ -13,13 +13,14 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
     const invalidTask = (await searchParams).task === "invalid";
 
     const shift = await getCurrentShiftKey();
-    const tasks = await getShiftTasks(shift.date, shift.name);
+    const [tasks, assignees] = await Promise.all([getShiftTasks(shift.date, shift.name), getTaskAssignees()]);
 
     const completed = tasks.filter(
         (task) => task.status === "Completed",
     ).length;
 
-    const pending = tasks.length - completed;
+    const blocked = tasks.filter(task => task.status === "Blocked").length;
+    const pending = tasks.length - completed - blocked;
 
     const carriedOver = tasks.filter(
         (task) => Boolean(task.carriedOver),
@@ -60,6 +61,7 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600">
                             <p className="whitespace-nowrap">Total: <strong className="text-slate-900">{tasks.length}</strong></p>
                             <p className="whitespace-nowrap">Pending: <strong className="text-amber-700">{pending}</strong></p>
+                            <p className="whitespace-nowrap">Blocked: <strong className="text-red-700">{blocked}</strong></p>
                             <p className="whitespace-nowrap">Completed: <strong className="text-emerald-700">{completed}</strong></p>
                             <p className="whitespace-nowrap">Carried over: <strong className="text-blue-700">{carriedOver}</strong></p>
                         </div>
@@ -118,14 +120,8 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
 
             <ShiftTaskWorkspace
                 shiftLabel={`${shift.name} · ${shift.date}`}
-                tasks={tasks.map((task) => ({
-                    id: task.id,
-                    name: task.name,
-                    notes: task.notes,
-                    status: task.status,
-                    carriedOver: Number(task.carriedOver),
-                    completedAtDhaka: task.completedAtDhaka,
-                }))}
+                tasks={tasks}
+                assignees={assignees}
             />
         </div>
     );
