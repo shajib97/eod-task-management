@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { WorkspaceRequestError } from "../../../lib/backend";
 import {
     getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, getReportSnapshot,
     type ReportException, type ReportSnapshot, type ShiftKey,
@@ -147,9 +148,13 @@ async function ShiftReport({
                 ? `${date} · 3:00 PM – 10:00 PM`
                 : `${date} · 10:00 PM → ${nextDate} · 8:00 AM`;
 
-    const [tasks, delivery, snapshot] = await Promise.all([
+    const report = await Promise.all([
         getShiftReport(selectedShift), getReportDeliveryStatus(selectedShift), getReportSnapshot(selectedShift),
-    ]);
+    ]).catch((error: unknown) => {
+        if (error instanceof WorkspaceRequestError && error.code === "REPORT_INPUT_LIMIT") return null;
+        throw error;
+    });
+    const [tasks, delivery, snapshot] = report ?? [[], null, null];
 
     const shiftOrder = {
         morning: 0,
@@ -194,7 +199,7 @@ async function ShiftReport({
         invalid: "The selected date or shift is invalid.",
         "invalid-format": "Choose PDF or Excel before sending.",
         changed: "The report changed since you opened this page. Review the updated preview before sending.",
-        "too-large": "The selected file exceeds 10 MB. Try the other format.",
+        "too-large": "This report exceeds the export limits.",
     };
 
     const emailMessage =
@@ -242,8 +247,8 @@ async function ShiftReport({
         },
     ];
 
-    return (
-        <div className="mt-3 space-y-3">
+    const filters = (
+        <>
             <form
                 key={`filters-${date}-${shiftName}`}
                 action="/reports"
@@ -293,7 +298,23 @@ async function ShiftReport({
                     All times shown in Asia/Dhaka
                 </p>
             </form>
+        </>
+    );
 
+    if (snapshot === null) {
+        return (
+            <div className="mt-3 space-y-3">
+                {filters}
+                <p role="status" className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
+                    This shift has too much report data to export. Select another shift or contact an administrator.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="mt-3 space-y-3">
+            {filters}
             <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>

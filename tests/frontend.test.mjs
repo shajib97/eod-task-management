@@ -6,13 +6,25 @@ import { test } from "node:test";
 
 test("home sign-in, workspace preferences, response headers and trusted auth forwarding", { timeout: 20000 }, async (t) => {
     let authHeaders;
+    let authRequestCount = 0;
+    const proxySecret = "test-backend-proxy-secret-with-32-bytes";
+    const edgeSecret = "test-frontend-edge-secret-with-32-bytes";
     let auditQuery;
     let reportFileRequest;
     const backend = createServer((request, response) => {
-        if (request.url === "/api/auth/ok") authHeaders = request.headers;
+        if (request.url === "/api/auth/ok") {
+            authHeaders = request.headers;
+            authRequestCount++;
+            request.resume();
+        }
         response.setHeader("content-type", "application/json");
         const path = request.url?.split("?")[0];
         if (path === "/api/workspace/audit-events") auditQuery = new URL(request.url, "http://localhost").searchParams;
+        if (path === "/api/workspace/reports/snapshot" && request.url.includes("date=2020-01-06")) {
+            response.statusCode = 413;
+            response.end(JSON.stringify({ code: "REPORT_INPUT_LIMIT" }));
+            return;
+        }
         if (path === "/api/workspace/reports/file") {
             if (!request.headers.cookie?.includes("fixture=session")) {
                 response.statusCode = 401;
@@ -75,7 +87,10 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     await once(backend, "listening");
     const frontend = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", "0", "--hostname", "127.0.0.1"], {
         windowsHide: true,
-        env: { ...process.env, BACKEND_URL: `http://127.0.0.1:${backend.address().port}`, AUTH_PROXY_SECRET: "test-proxy-secret", AUTH_CLIENT_IP_HEADER: "x-test-ingress" },
+        env: {
+            ...process.env, BACKEND_URL: `http://127.0.0.1:${backend.address().port}`,
+            AUTH_PROXY_SECRET: proxySecret, AUTH_INGRESS_SECRET: edgeSecret, AUTH_CLIENT_IP_HEADER: "x-test-ingress",
+        },
     });
     t.after(() => frontend.kill());
     const base = await new Promise((resolve, reject) => {
@@ -182,6 +197,11 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.equal(await reportFile.text(), "%PDF-fixture");
     assert.equal(reportFileRequest.get("format"), "pdf");
     assert.equal(reportFileRequest.get("view"), "inline");
+    const oversized = await fetch(base + "/reports?date=2020-01-06&shift=night", { headers: { cookie: "fixture=session" } });
+    const oversizedHtml = await oversized.text();
+    assert.match(oversizedHtml, /This shift has too much report data to export/);
+    assert.match(oversizedHtml, /View report/);
+    assert.doesNotMatch(oversizedHtml, /Preview PDF/);
 
     const templatesPage = await fetch(base + "/task-templates", { headers: { cookie: "fixture=session" } });
     assert.equal(templatesPage.status, 200);
@@ -201,13 +221,28 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.equal(auditQuery.get("category"), "tasks");
     assert.equal(auditQuery.get("outcome"), "success");
 
-    assert.equal((await fetch(base + "/api/auth/ok")).status, 503);
+    assert.equal((await fetch(base + "/api/auth/ok", { headers: { "x-test-ingress": "192.0.2.20" } })).status, 403);
     const auth = await fetch(base + "/api/auth/ok", { headers: {
+        "x-eod-ingress-secret": edgeSecret,
         "x-test-ingress": "192.0.2.20", "x-forwarded-for": "192.0.2.99",
         "x-eod-client-ip": "192.0.2.99", "x-eod-auth-proxy-secret": "untrusted",
     } });
     assert.equal(auth.status, 200);
     assert.equal(authHeaders["x-eod-client-ip"], "192.0.2.20");
-    assert.equal(authHeaders["x-eod-auth-proxy-secret"], "test-proxy-secret");
+    assert.equal(authHeaders["x-eod-auth-proxy-secret"], proxySecret);
+    assert.equal(authHeaders["x-eod-ingress-secret"], undefined);
     assert.equal(authHeaders["x-forwarded-for"], undefined);
+    const bodyHeaders = {
+        "x-test-ingress": "192.0.2.20", "x-eod-ingress-secret": edgeSecret, "content-type": "application/json",
+    };
+    const authPost = (body, duplex) => fetch(base + "/api/auth/ok", { method: "POST", headers: bodyHeaders, body, duplex });
+    assert.equal((await authPost("{}")).status, 200);
+    assert.equal((await authPost("a".repeat(16 * 1024 + 1))).status, 413);
+    const streamedBody = new ReadableStream({ start(controller) {
+        controller.enqueue(new Uint8Array(8 * 1024));
+        controller.enqueue(new Uint8Array(8 * 1024 + 1));
+        controller.close();
+    } });
+    assert.equal((await authPost(streamedBody, "half")).status, 413);
+    assert.equal(authRequestCount, 2);
 });

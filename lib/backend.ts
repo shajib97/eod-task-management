@@ -3,6 +3,12 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+export class WorkspaceRequestError extends Error {
+    constructor(message: string, readonly code?: string) {
+        super(message);
+    }
+}
+
 export function backendUrl(path: string) {
     return new URL(path, process.env.BACKEND_URL ?? "http://127.0.0.1:4000");
 }
@@ -42,7 +48,7 @@ export async function requestBackend<T>(path: string, body?: Record<string, unkn
         if (response.status === 403 && error?.code === "ADMIN_REQUIRED") {
             redirect("/dashboard");
         }
-        throw new Error(error?.message ?? "The backend could not complete this request.");
+        throw new WorkspaceRequestError(error?.message ?? "The backend could not complete this request.", error?.code);
     }
 
     if (response.status === 204) return undefined as T;

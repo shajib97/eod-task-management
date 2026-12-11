@@ -55,9 +55,13 @@ Repoint any already configured scheduled jobs to the backend commands in the [ba
 
 ### Trusted client IP for production authentication
 
-Set the same server-only `AUTH_PROXY_SECRET` of at least 32 bytes in Next.js and Express. Set `AUTH_CLIENT_IP_HEADER` in Next.js to the name of a header supplied by your trusted reverse proxy. The proxy must overwrite this header with exactly one validated client IP on every request, and Next.js must be reachable only through that proxy. For example, for an Nginx ingress that connects directly to clients, configure `proxy_set_header X-EOD-Ingress-IP $remote_addr;` and set `AUTH_CLIENT_IP_HEADER=x-eod-ingress-ip`. For a proxy behind another load balancer, configure the ingress to resolve the client IP using that trusted load balancer's settings.
+Set the same server-only `AUTH_PROXY_SECRET` of at least 32 bytes in Next.js and Express. Set a different, randomly generated `AUTH_INGRESS_SECRET` of at least 32 bytes in Next.js and at the TLS-terminating ingress. The ingress overwrites `X-EOD-Ingress-Secret` with that secret and overwrites the header named by `AUTH_CLIENT_IP_HEADER` with one validated client IP. Next.js verifies the edge secret before forwarding the IP and never forwards the edge secret to Express.
 
-Apply all pending backend schema migrations, including `007-checklist-schedules.sql` and `008-report-exceptions.sql`, before deploying the backend and frontend. Keep the Express listener private and configure SMTP for invitation and password recovery emails. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
+Keep the Next.js and Express listeners private. Apply the [Nginx example](deploy/nginx-auth.conf.example) at the public HTTPS entry point or configure the equivalent on your platform. In the example, set `AUTH_CLIENT_IP_HEADER=x-eod-ingress-ip` and define `proxy_set_header X-EOD-Ingress-Secret "<your edge secret>";` in the private Nginx include file. If a load balancer sits in front of Nginx, configure Nginx to resolve the client address through that trusted load balancer. Apply a 16 KiB auth request-body limit at the edge. Next.js also enforces the limit on incoming POST bodies.
+
+Verify before exposing the service that sign-in and recovery succeed through HTTPS, that direct access to the Next.js origin is blocked, and that client-supplied IP and ingress headers are overwritten. Local development can use a loopback Next.js-to-Express connection without proxy secrets. Express must listen on loopback and its auth base URL must also point to loopback in that mode.
+
+Apply all pending [backend schema migrations](../eod-task-management-backend/schema), including `009-session-revocation.sql`, before restarting the backend. Configure SMTP for invitations and password recovery. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
 
 ## Checks
 

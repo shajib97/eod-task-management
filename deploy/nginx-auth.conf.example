@@ -1,0 +1,10 @@
+# Include inside the HTTPS virtual host. Keep the Next.js listener private.
+location ^~ /api/auth/ {
+    client_max_body_size 16k;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-EOD-Ingress-IP $remote_addr;
+    # This private file sets X-EOD-Ingress-Secret to the frontend AUTH_INGRESS_SECRET.
+    include /etc/nginx/private/eod-auth-header.conf;
+    proxy_pass http://127.0.0.1:3000;
+}
