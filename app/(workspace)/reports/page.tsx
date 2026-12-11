@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import {
     getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, getReportSnapshot,
-    type ReportSnapshot, type ShiftKey,
+    type ReportException, type ReportSnapshot, type ShiftKey,
 } from "../../../lib/workspace-api";
 import ReportFileControls from "../../../components/ReportFileControls";
 import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
@@ -30,6 +30,30 @@ function isValidDate(value: string) {
     );
 }
 
+function ReportExceptions({ exceptions }: { exceptions: ReportException[] }) {
+    return (
+        <section className="space-y-2" aria-label="Shift report exceptions">
+            <h3 className="font-semibold">Exceptions</h3>
+            {exceptions.length === 0 ? (
+                <p className="text-sm text-slate-600">No exceptions recorded.</p>
+            ) : (
+                <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
+                    {exceptions.map(task => (
+                        <li key={task.id} className="space-y-1 px-3 py-2 text-sm [overflow-wrap:anywhere]">
+                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                <span className="font-semibold">#{task.id} {task.name}</span>
+                                <span className="font-medium text-red-700">{task.reasons.join(" · ")}</span>
+                                <span className="text-xs text-slate-600">{task.status}</span>
+                            </div>
+                            <TaskFollowUpSummary task={{ ...task, isOverdue: Number(task.overdue) }} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
 function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
     const { shift, tasks, legacyText } = snapshot;
     const headers = ["Task ID", "Task", "Status", "Origin", "Started at (Dhaka)", "Completed at (Dhaka)", "Handed to", "Owner", "Due (Dhaka)", "Blocker", "Ticket", "Notes"];
@@ -42,7 +66,9 @@ function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
                 <pre className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm [overflow-wrap:anywhere]">{legacyText}</pre>
             ) : (
                 <>
-                    <p className="mb-2 text-sm text-slate-600">
+                    <ReportExceptions exceptions={snapshot.exceptions ?? []} />
+                    <h3 className="mt-3 font-semibold">Full task list</h3>
+                    <p className="mb-2 mt-1 text-sm text-slate-600">
                         Total: {tasks.length} · Completed: {tasks.filter(task => task.reportStatus === "Completed").length}
                         {" · "}Pending: {tasks.filter(task => task.reportStatus === "Pending").length}
                         {" · "}In progress: {tasks.filter(task => task.reportStatus === "In progress").length}
@@ -320,6 +346,12 @@ async function ShiftReport({
                             remains unchanged after submission.
                         </p>
                     </div>
+
+                    {snapshot.tasks !== null && (
+                        <div className="border-b border-slate-100 p-3">
+                            <ReportExceptions exceptions={snapshot.exceptions ?? []} />
+                        </div>
+                    )}
 
                     {tasks.length === 0 ? (
                         <p className="px-3 py-5 text-center text-sm text-slate-600">

@@ -46,8 +46,18 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             }
             : path === "/api/workspace/reports/snapshot" ? {
                 shift: { date: "2020-01-01", name: "night" }, subject: "Queued report",
-                tasks: null, legacyText: "Saved content", revision: "a".repeat(64),
+                tasks: [], legacyText: null, revision: "a".repeat(64),
+                exceptions: [{
+                    id: 9, name: "Escalation fixture", status: "Handed over", overdue: true,
+                    reasons: ["Overdue", "Blocked", "Carried over 2 times"], ownerEmail: "user@example.test",
+                    dueAtDhaka: "2020-01-01T21:30", blockerReason: "Awaiting response", blockerTicket: "INC-556",
+                }],
             }
+            : path === "/api/workspace/templates" ? [{
+                id: 1, name: "Month-end fixture", shift_name: "morning", is_active: 1,
+                scheduleMode: "month-end", weekdaysMask: 0, skipHolidays: 0,
+            }]
+            : path === "/api/workspace/templates/holidays" ? [{ date: "2030-01-01", name: "Calendar fixture" }]
             : path === "/api/workspace/users" ? [{ email: "pending@example.test", role: "operator", is_active: 1, accountReady: 0 }]
             : path === "/api/workspace/audit-events" ? {
                 items: [{
@@ -154,11 +164,15 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.match(reportHtml, /Download PDF/);
     assert.match(reportHtml, /Send PDF by email/);
     assert.match(reportHtml, /Sends the saved report to its original recipients/);
+    assert.match(reportHtml, /aria-label="Shift report exceptions"/);
+    assert.match(reportHtml, /Carried over 2 times/);
+    assert.match(reportHtml, /INC-556/);
     const excelPage = await fetch(base + "/reports?date=2020-01-01&shift=night&format=xlsx", { headers: { cookie: "fixture=session" } });
     const excelHtml = await excelPage.text();
     assert.match(excelHtml, /Preview Excel/);
     assert.match(excelHtml, /Download Excel/);
     assert.match(excelHtml, /Send Excel by email/);
+    assert.match(excelHtml, /Full task list/);
     const filePath = "/api/reports/file?date=2020-01-01&shift=night&format=pdf&view=inline";
     assert.equal((await fetch(base + filePath)).status, 401);
     const reportFile = await fetch(base + filePath, { headers: { cookie: "fixture=session" } });
@@ -168,6 +182,13 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.equal(await reportFile.text(), "%PDF-fixture");
     assert.equal(reportFileRequest.get("format"), "pdf");
     assert.equal(reportFileRequest.get("view"), "inline");
+
+    const templatesPage = await fetch(base + "/task-templates", { headers: { cookie: "fixture=session" } });
+    assert.equal(templatesPage.status, 200);
+    const templatesHtml = await templatesPage.text();
+    assert.match(templatesHtml, /Edit schedule for Month-end fixture, Month-end/);
+    assert.match(templatesHtml, /Holiday calendar/);
+    assert.match(templatesHtml, /Calendar fixture/);
 
     const auditPage = await fetch(base + "/audit-log?category=tasks&outcome=success", { headers: { cookie: "fixture=session" } });
     assert.equal(auditPage.status, 200);

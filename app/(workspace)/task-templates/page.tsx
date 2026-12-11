@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getTaskTemplates } from "../../../lib/workspace-api";
+import { getChecklistHolidays, getTaskTemplates } from "../../../lib/workspace-api";
+import { templateScheduleLabel } from "../../../lib/template-schedule";
 import { requireAdmin } from "../../../lib/permissions";
-import { addTaskTemplate, updateTemplateStatus } from "./actions";
+import { addTaskTemplate, removeChecklistHoliday, saveChecklistHoliday, updateTemplateSchedule, updateTemplateStatus } from "./actions";
 import SubmitButton from "../../../components/SubmitButton";
 import EditTaskTemplate from "../../../components/EditTaskTemplate";
+import TemplateScheduleFields from "../../../components/TemplateScheduleFields";
 
 type SearchParams = Promise<{
     shift?: string | string[];
@@ -21,7 +23,7 @@ async function TemplatesContent({
     await requireAdmin();
 
     const params = await searchParams;
-    const templates = await getTaskTemplates();
+    const [templates, holidays] = await Promise.all([getTaskTemplates(), getChecklistHolidays()]);
 
     const shift =
         params.shift === "morning" ||
@@ -193,6 +195,7 @@ async function TemplatesContent({
                                         <th scope="col">Task name</th>
                                         <th scope="col">Shift</th>
                                         <th scope="col">Status</th>
+                                        <th scope="col">Schedule</th>
                                         <th scope="col">Action</th>
                                     </tr>
                                 </thead>
@@ -234,6 +237,23 @@ async function TemplatesContent({
                                                             ? "Active"
                                                             : "Inactive"}
                                                     </span>
+                                                </td>
+
+                                                <td className="min-w-44 align-top">
+                                                    <details>
+                                                        <summary className="cursor-pointer font-medium text-slate-700"
+                                                            aria-label={`Edit schedule for ${template.name}, ${templateScheduleLabel(template)}`}>
+                                                            {templateScheduleLabel(template)}
+                                                        </summary>
+                                                        <form action={updateTemplateSchedule} className="mt-2 space-y-2">
+                                                            <input type="hidden" name="id" value={template.id} />
+                                                            <TemplateScheduleFields
+                                                                key={`${template.scheduleMode}:${template.weekdaysMask}:${template.skipHolidays}`}
+                                                                schedule={template}
+                                                            />
+                                                            <SubmitButton label="Save schedule" pendingLabel="Saving..." className="btn-sm" />
+                                                        </form>
+                                                    </details>
                                                 </td>
 
                                                 <td className="align-top">
@@ -318,12 +338,46 @@ async function TemplatesContent({
                                 </select>
                             </label>
 
+                            <TemplateScheduleFields />
+
                             <SubmitButton
                                 label="Add template"
                                 pendingLabel="Saving…"
                                 className="w-full rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                             />
                         </form>
+                    </section>
+
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <h2 className="text-lg font-semibold">Holiday calendar</h2>
+                        <p className="mt-1 text-xs text-slate-600">Dates follow the Dhaka shift calendar. Saving an existing date updates its name.</p>
+                        <form action={saveChecklistHoliday} className="mt-2 space-y-2">
+                            <label className="block text-sm font-medium">
+                                Holiday date
+                                <input name="date" type="date" required min="1000-01-01" max="9999-12-31" className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+                            </label>
+                            <label className="block text-sm font-medium">
+                                Holiday name
+                                <input name="name" required maxLength={120} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+                            </label>
+                            <SubmitButton label="Save holiday" pendingLabel="Saving..." className="btn-sm" />
+                        </form>
+                        {holidays.length > 0 && (
+                            <ul className="mt-2 max-h-56 divide-y divide-slate-200 overflow-y-auto" aria-label="Saved holidays">
+                                {holidays.map(holiday => (
+                                    <li key={holiday.date} className="flex items-start justify-between gap-2 py-2 text-sm">
+                                        <div className="min-w-0 [overflow-wrap:anywhere]">
+                                            <time dateTime={holiday.date} className="block text-xs text-slate-600">{holiday.date}</time>
+                                            {holiday.name}
+                                        </div>
+                                        <form action={removeChecklistHoliday}>
+                                            <input type="hidden" name="date" value={holiday.date} />
+                                            <SubmitButton label="Remove" pendingLabel="Removing..." ariaLabel={`Remove holiday on ${holiday.date}`} className="btn-xs border-slate-300 bg-white text-slate-700" />
+                                        </form>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </section>
 
                     <section className="rounded-xl border border-amber-200 bg-amber-50 p-3">
@@ -333,8 +387,7 @@ async function TemplatesContent({
 
                         <ul className="mt-3 list-disc space-y-2 pl-4 text-sm leading-6 text-slate-600">
                             <li>
-                                Active templates are used when generating
-                                a shift checklist.
+                                Active templates are used when their schedule matches the shift start date.
                             </li>
                             <li>
                                 Deactivating a template does not remove

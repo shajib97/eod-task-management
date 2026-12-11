@@ -17,3 +17,18 @@ export async function renameTaskTemplate(formData: FormData) {
     await mutate<void>("/templates/name", formData);
     revalidatePath("/task-templates");
 }
+
+export async function updateTemplateSchedule(formData: FormData) {
+    await mutate<void>("/templates/schedule", formData);
+    revalidatePath("/task-templates");
+}
+
+export async function saveChecklistHoliday(formData: FormData) {
+    await mutate<void>("/templates/holidays", formData);
+    revalidatePath("/task-templates");
+}
+
+export async function removeChecklistHoliday(formData: FormData) {
+    await mutate<void>("/templates/holidays/remove", formData);
+    revalidatePath("/task-templates");
+}

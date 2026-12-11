@@ -45,12 +45,25 @@ export type ShiftReportTask = {
 
 export type ReportFormat = "pdf" | "xlsx";
 
+export type ReportException = {
+    id: number;
+    name: string;
+    status: ShiftReportTask["reportStatus"];
+    reasons: string[];
+    overdue: boolean;
+    ownerEmail: string | null;
+    dueAtDhaka: string | null;
+    blockerReason: string | null;
+    blockerTicket: string | null;
+};
+
 export type ReportSnapshot = {
     shift: ShiftKey;
     subject: string;
     tasks: ShiftReportTask[] | null;
     legacyText: string | null;
     revision: string;
+    exceptions?: ReportException[];
 };
 
 type ReportDelivery = {
@@ -64,7 +77,13 @@ type ReportDelivery = {
     attachmentFormat: ReportFormat | null;
 };
 
-type TaskTemplate = {
+export type TemplateSchedule = {
+    scheduleMode: "daily" | "weekdays" | "month-end" | "holidays";
+    weekdaysMask: number;
+    skipHolidays: number;
+};
+
+type TaskTemplate = TemplateSchedule & {
     id: number;
     name: string;
     shift_name: ShiftKey["name"];
@@ -119,6 +138,10 @@ export function getReportSnapshot(shift: ShiftKey) {
 
 export function getTaskTemplates() {
     return requestBackend<TaskTemplate[]>("/templates");
+}
+
+export function getChecklistHolidays() {
+    return requestBackend<{ date: string; name: string }[]>("/templates/holidays");
 }
 
 export function getEmailReportSettings() {
