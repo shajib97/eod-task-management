@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { WorkspaceRequestError } from "../../../lib/backend";
+import { requireOperator } from "../../../lib/permissions";
 import {
     getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, getReportSnapshot,
     type ReportException, type ReportSnapshot, type ShiftKey,
 } from "../../../lib/workspace-api";
 import ReportFileControls from "../../../components/ReportFileControls";
+import ReportDeliveryReview from "../../../components/ReportDeliveryReview";
 import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
 import TaskStatusBadge from "../../../components/TaskStatusBadge";
 import TaskTiming from "../../../components/TaskTiming";
@@ -148,13 +150,18 @@ async function ShiftReport({
                 ? `${date} · 3:00 PM – 10:00 PM`
                 : `${date} · 10:00 PM → ${nextDate} · 8:00 AM`;
 
-    const report = await Promise.all([
-        getShiftReport(selectedShift), getReportDeliveryStatus(selectedShift), getReportSnapshot(selectedShift),
-    ]).catch((error: unknown) => {
-        if (error instanceof WorkspaceRequestError && error.code === "REPORT_INPUT_LIMIT") return null;
-        throw error;
-    });
-    const [tasks, delivery, snapshot] = report ?? [[], null, null];
+    const [access, delivery, report] = await Promise.all([
+        requireOperator(),
+        getReportDeliveryStatus(selectedShift),
+        Promise.all([getShiftReport(selectedShift), getReportSnapshot(selectedShift)]).catch((error: unknown) => {
+            if (error instanceof WorkspaceRequestError && error.code === "REPORT_INPUT_LIMIT") return null;
+            throw error;
+        }),
+    ]);
+    const [tasks, snapshot] = report ?? [[], null];
+    const deliveryReview = access.role === "admin" && delivery?.deliveryStatus === "Uncertain" && (
+        <ReportDeliveryReview key={delivery.attempts} shift={selectedShift} attempts={delivery.attempts} recipients={delivery.recipientEmails} />
+    );
 
     const shiftOrder = {
         morning: 0,
@@ -200,6 +207,10 @@ async function ShiftReport({
         "invalid-format": "Choose PDF or Excel before sending.",
         changed: "The report changed since you opened this page. Review the updated preview before sending.",
         "too-large": "This report exceeds the export limits.",
+        "review-confirm": "Select an outcome and confirm that you checked every recipient.",
+        "review-stale": "The delivery changed before this review was saved. Check its current status.",
+        "reviewed-delivered": "Delivery recorded as verified by an administrator.",
+        "reviewed-queued": "Retry authorized. The report is queued for sending.",
     };
 
     const emailMessage =
@@ -308,6 +319,8 @@ async function ShiftReport({
                 <p role="status" className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
                     This shift has too much report data to export. Select another shift or contact an administrator.
                 </p>
+                {emailMessage && <p role="status" className="text-sm">{emailMessage}</p>}
+                {deliveryReview}
             </div>
         );
     }
@@ -527,16 +540,18 @@ async function ShiftReport({
                             </p>
                         )}
 
-                        {delivery?.deliveryStatus === "Sent" ? (
+                        {delivery?.verifiedAtDhaka ? (
+                            <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+                                Administrator verified delivery · {delivery.verifiedAtDhaka} Dhaka
+                            </p>
+                        ) : delivery?.deliveryStatus === "Sent" ? (
                             <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
                                 Accepted for all recipients. Inbox delivery
                                 is not confirmed by the application.
                             </p>
                         ) : delivery && !reportIsPending ? (
                             <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                                A submission already exists. Refresh to
-                                check its status. If unresolved, ask an
-                                administrator to review it before retrying.
+                                {delivery.lastError ?? "A submission already exists. Refresh to check its status."}
                             </p>
                         ) : canSend ? (
                             <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -550,6 +565,7 @@ async function ShiftReport({
                                 shift ends.
                             </p>
                         )}
+                        {deliveryReview}
                     </section>
 
                     {delivery && (

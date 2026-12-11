@@ -37,7 +37,10 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             response.end("%PDF-fixture");
             return;
         }
-        const session = { user: { id: "fixture", name: "Fixture User", email: "user@example.test" }, role: "admin", remainingMs: 900_000 };
+        const session = {
+            user: { id: "fixture", name: "Fixture User", email: "user@example.test" },
+            role: request.headers.cookie?.includes("fixture-role=operator") ? "operator" : "admin", remainingMs: 900_000,
+        };
         if (path === "/api/workspace/session" && !request.headers.cookie?.includes("fixture=session")) {
             response.statusCode = 401;
             response.end(JSON.stringify({ code: "SIGN_IN_REQUIRED" }));
@@ -53,7 +56,8 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             }]
             : path === "/api/workspace/tasks/assignees" ? [{ id: "fixture", email: "user@example.test" }]
             : path === "/api/workspace/reports/delivery" ? {
-                deliveryStatus: "Pending", recipientEmails: "original@example.test",
+                deliveryStatus: request.url.includes("date=2020-01-07") ? "Uncertain" : "Pending",
+                attempts: 1, verifiedAtDhaka: null, lastError: null, recipientEmails: "original@example.test",
                 reportSubject: "Queued report", reportBody: "Saved content", attachmentFormat: null,
             }
             : path === "/api/workspace/reports/snapshot" ? {
@@ -202,6 +206,13 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.match(oversizedHtml, /This shift has too much report data to export/);
     assert.match(oversizedHtml, /View report/);
     assert.doesNotMatch(oversizedHtml, /Preview PDF/);
+    const uncertainUrl = base + "/reports?date=2020-01-07&shift=night";
+    const adminReview = await fetch(uncertainUrl, { headers: { cookie: "fixture=session" } });
+    const reviewHtml = await adminReview.text();
+    assert.match(reviewHtml, /Review uncertain delivery/);
+    assert.match(reviewHtml, /No recipients received it/);
+    const operatorReview = await fetch(uncertainUrl, { headers: { cookie: "fixture=session; fixture-role=operator" } });
+    assert.doesNotMatch(await operatorReview.text(), /Review uncertain delivery/);
 
     const templatesPage = await fetch(base + "/task-templates", { headers: { cookie: "fixture=session" } });
     assert.equal(templatesPage.status, 200);

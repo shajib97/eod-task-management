@@ -47,6 +47,7 @@ const actionLabels: Record<string, string> = {
     "templates.holiday_removed": "Checklist holiday removed",
     "reports.queued": "Report queued",
     "reports.delivery": "Report email delivery",
+    "reports.reviewed": "Report delivery reviewed",
     "settings.report_email_changed": "Report email settings changed",
     "audit.viewed": "Audit log viewed",
 };

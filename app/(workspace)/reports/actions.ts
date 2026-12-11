@@ -18,3 +18,15 @@ export async function sendSelectedShiftReport(formData: FormData) {
     if (shift && status !== "not-ended") revalidatePath("/reports");
     redirect(`/reports?${query}`);
 }
+
+export async function reviewShiftReport(formData: FormData) {
+    const { shift, status } = await mutate<{ shift?: ShiftKey; status: string }>("/reports/review", formData);
+    const query = new URLSearchParams({ email: status });
+    if (shift) {
+        query.set("date", shift.date);
+        query.set("shift", shift.name);
+    }
+    revalidatePath("/reports");
+    revalidatePath("/audit-log");
+    redirect(`/reports?${query}`);
+}

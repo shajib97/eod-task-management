@@ -71,6 +71,9 @@ type ReportDelivery = {
     requestedByEmail: string | null;
     requestedAtDhaka: string | null;
     sentAtDhaka: string | null;
+    verifiedAtDhaka: string | null;
+    attempts: number;
+    lastError: string | null;
     recipientEmails: string;
     reportSubject: string;
     reportBody: string;

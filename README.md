@@ -8,7 +8,7 @@ The Next.js frontend uses a standalone Node.js and Express project at `C:\projec
 | --- | --- |
 | Dashboard and shift tasks | Show the current Dhaka shift, record task start and completion times, and manage notes, owners, due times, and blockers. |
 | Handovers and task history | Show carried-over work with its owner, due time, and blocker, plus transfer history and who changed task statuses. |
-| Reports | Review overdue work, blockers, and repeated handovers, preview or download PDF and Excel files, and send the selected file after the shift ends. |
+| Reports | Review overdue work, blockers, and repeated handovers, preview or download PDF and Excel files, and send the selected file after the shift ends. Admins can reconcile uncertain email deliveries. |
 | Administration | Manage approved users, task template schedules, checklist holidays, and report email recipients. |
 | Audit Log | Admins can review sign-ins, access changes, shift tasks, report delivery, settings changes, and audit log access. Filter by category, outcome, actor email, request ID, and Dhaka date. |
 | Sign-in and invitations | Admins approve work emails and send set-password links. Users confirm mailbox ownership when they set their password. |
@@ -61,7 +61,7 @@ Keep the Next.js and Express listeners private. Apply the [Nginx example](deploy
 
 Verify before exposing the service that sign-in and recovery succeed through HTTPS, that direct access to the Next.js origin is blocked, and that client-supplied IP and ingress headers are overwritten. Local development can use a loopback Next.js-to-Express connection without proxy secrets. Express must listen on loopback and its auth base URL must also point to loopback in that mode.
 
-Apply all pending [backend schema migrations](../eod-task-management-backend/schema), including `010-shift-task-removal.sql`, before restarting the backend. Configure SMTP for invitations and password recovery. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
+Apply all pending [backend schema migrations](../eod-task-management-backend/schema), including `011-report-recovery.sql`, before restarting the backend. Configure SMTP for invitations and password recovery. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
 
 ## Checks
 
