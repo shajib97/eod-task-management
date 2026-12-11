@@ -66,8 +66,18 @@ export type ReportSnapshot = {
     exceptions?: ReportException[];
 };
 
+type ReportDeliveryStatus = "Pending" | "Sending" | "Sent" | "Failed" | "Uncertain";
+
+export const reportDeliveryLabels: Record<ReportDeliveryStatus, string> = {
+    Pending: "Queued",
+    Sending: "Awaiting confirmation",
+    Sent: "Sent",
+    Failed: "Needs review",
+    Uncertain: "Needs review",
+};
+
 type ReportDelivery = {
-    deliveryStatus: "Pending" | "Sending" | "Sent" | "Failed" | "Uncertain";
+    deliveryStatus: ReportDeliveryStatus;
     requestedByEmail: string | null;
     requestedAtDhaka: string | null;
     sentAtDhaka: string | null;
@@ -133,6 +143,12 @@ export function getShiftReport(shift: ShiftKey) {
 
 export function getReportDeliveryStatus(shift: ShiftKey) {
     return requestBackend<ReportDelivery | null>(`/reports/delivery?${shiftQuery(shift.date, shift.name)}`);
+}
+
+export function getPreviousShiftReportStatus(shift: ShiftKey) {
+    return requestBackend<{ shift: ShiftKey; deliveryStatus: ReportDeliveryStatus | null }>(
+        `/reports/previous-delivery?${shiftQuery(shift.date, shift.name)}`,
+    );
 }
 
 export function getReportSnapshot(shift: ShiftKey) {

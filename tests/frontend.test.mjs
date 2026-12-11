@@ -11,6 +11,7 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     const edgeSecret = "test-frontend-edge-secret-with-32-bytes";
     let auditQuery;
     let reportFileRequest;
+    let previousReportRequest;
     const backend = createServer((request, response) => {
         if (request.url === "/api/auth/ok") {
             authHeaders = request.headers;
@@ -20,6 +21,9 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
         response.setHeader("content-type", "application/json");
         const path = request.url?.split("?")[0];
         if (path === "/api/workspace/audit-events") auditQuery = new URL(request.url, "http://localhost").searchParams;
+        if (path === "/api/workspace/reports/previous-delivery") {
+            previousReportRequest = new URL(request.url, "http://localhost").searchParams;
+        }
         if (path === "/api/workspace/reports/snapshot" && request.url.includes("date=2020-01-06")) {
             response.statusCode = 413;
             response.end(JSON.stringify({ code: "REPORT_INPUT_LIMIT" }));
@@ -53,8 +57,15 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
                 startedAtDhaka: "27-11-2026 09:10:00 AM", completedAtDhaka: null, ownerId: "fixture", ownerEmail: "user@example.test",
                 dueAtDhaka: "2026-11-27T09:30", isOverdue: 1, blockerReason: "Awaiting verification",
                 blockerTicket: "INC-123", followUpRevision: 1,
+            }, {
+                id: 8, name: "Completed readiness fixture", notes: null, status: "Completed", carriedOver: 1,
+                startedAtDhaka: null, completedAtDhaka: null, ownerId: null, ownerEmail: null,
+                dueAtDhaka: null, isOverdue: 0, blockerReason: null, blockerTicket: null, followUpRevision: 2,
             }]
             : path === "/api/workspace/tasks/assignees" ? [{ id: "fixture", email: "user@example.test" }]
+            : path === "/api/workspace/reports/previous-delivery" ? {
+                shift: { date: "2026-11-26", name: "night" }, deliveryStatus: "Uncertain",
+            }
             : path === "/api/workspace/reports/delivery" ? {
                 deliveryStatus: request.url.includes("date=2020-01-07") ? "Uncertain" : "Pending",
                 attempts: 1, verifiedAtDhaka: null, lastError: null, recipientEmails: "original@example.test",
@@ -136,7 +147,13 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
         assert.ok(navToggle?.includes(`aria-expanded="${!expectedCollapsed}"`));
         assert.ok(navToggle.includes('aria-controls="workspace-navigation"'));
         assert.match(page, /<a\b[^>]*aria-label="Dashboard"[^>]*aria-current="page"/);
+        assert.match(page, />Shift readiness</);
+        assert.match(page.replaceAll("<!-- -->", ""), /Previous shift report · Needs review/);
+        assert.match(page, /href="\/reports\?date=2026-11-26&amp;shift=night"/);
+        assert.match(page, /href="\/shift-tasks\?review=missing-notes"/);
     }
+    assert.equal(previousReportRequest.get("date"), "2026-11-27");
+    assert.equal(previousReportRequest.get("shift"), "morning");
 
     const signedOut = await fetch(base, { headers: { cookie: "eod-workspace-theme=dark" } });
     const signIn = await signedOut.text();
@@ -161,6 +178,13 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             assert.match(html, />Mark complete</);
         }
     }
+    const missingNotes = await fetch(base + "/shift-tasks?review=missing-notes", { headers: { cookie: "fixture=session" } });
+    assert.equal(missingNotes.status, 200);
+    const missingNotesHtml = await missingNotes.text();
+    assert.match(missingNotesHtml.replaceAll("<!-- -->", ""), /Showing 1 of 2 tasks · Missing handover notes/);
+    assert.doesNotMatch(missingNotesHtml, />Completed readiness fixture</);
+    const missingOwners = await fetch(base + "/shift-tasks?review=unassigned", { headers: { cookie: "fixture=session" } });
+    assert.match((await missingOwners.text()).replaceAll("<!-- -->", ""), /Showing 0 of 2 tasks · Missing owner/);
 
     const legacySignup = await fetch(base + "/sign-up", { redirect: "manual" });
     assert.equal(legacySignup.status, 307);

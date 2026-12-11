@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { mutate } from "../../../lib/backend";
+import { mutate, WorkspaceRequestError } from "../../../lib/backend";
 
 export async function addTask(formData: FormData) {
     const result = await mutate<{ status: "invalid" } | undefined>("/tasks", formData);
@@ -14,7 +14,14 @@ export async function addTask(formData: FormData) {
 }
 
 export async function updateTaskStatus(formData: FormData) {
-    await mutate<void>("/tasks/status", formData);
+    try {
+        await mutate<void>("/tasks/status", formData);
+    } catch (error) {
+        if (!(error instanceof WorkspaceRequestError) ||
+            (error.code !== "TASK_CHANGED" && error.code !== "TASK_REVISION_REQUIRED")) throw error;
+        revalidatePath("/shift-tasks");
+        return { success: false, message: error.message };
+    }
     revalidateTaskChanges();
     const status = formData.get("status");
     const message = status === "Completed" ? "Task completed."

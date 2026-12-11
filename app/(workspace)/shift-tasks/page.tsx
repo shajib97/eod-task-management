@@ -4,15 +4,19 @@ import SubmitButton from "../../../components/SubmitButton";
 import ShiftTaskWorkspace from "../../../components/ShiftTaskWorkspace";
 import TaskActionForm from "../../../components/TaskActionForm";
 import { getCurrentShiftKey, getShiftTasks, getTaskAssignees } from "../../../lib/workspace-api";
+import { parseTaskReview } from "../../../lib/shift-readiness";
 import {
     addTask,
     generateShiftChecklist,
 } from "./actions";
 
-async function ShiftChecklist() {
+type SearchParams = Promise<{ review?: string | string[] }>;
+
+async function ShiftChecklist({ searchParams }: { searchParams: SearchParams }) {
     await connection();
 
-    const shift = await getCurrentShiftKey();
+    const [shift, params] = await Promise.all([getCurrentShiftKey(), searchParams]);
+    const review = parseTaskReview(params.review);
     const [tasks, assignees] = await Promise.all([getShiftTasks(shift.date, shift.name), getTaskAssignees()]);
 
     const completed = tasks.filter(
@@ -116,15 +120,17 @@ async function ShiftChecklist() {
             </section>
 
             <ShiftTaskWorkspace
+                key={review ?? "all"}
                 shiftLabel={`${shift.name} · ${shift.date}`}
                 tasks={tasks}
                 assignees={assignees}
+                review={review}
             />
         </div>
     );
 }
 
-export default function ShiftTasksPage() {
+export default function ShiftTasksPage({ searchParams }: { searchParams: SearchParams }) {
     return (
         <div className="space-y-3 pb-2">
             <header>
@@ -148,7 +154,7 @@ export default function ShiftTasksPage() {
                     </div>
                 }
             >
-                <ShiftChecklist />
+                <ShiftChecklist searchParams={searchParams} />
             </Suspense>
         </div>
     );

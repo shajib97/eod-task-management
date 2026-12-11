@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { WorkspaceRequestError } from "../../../lib/backend";
 import { requireOperator } from "../../../lib/permissions";
 import {
-    getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, getReportSnapshot,
+    getCurrentShiftKey, getShiftReport, getReportDeliveryStatus, getReportSnapshot, reportDeliveryLabels,
     type ReportException, type ReportSnapshot, type ShiftKey,
 } from "../../../lib/workspace-api";
 import ReportFileControls from "../../../components/ReportFileControls";
@@ -179,14 +179,7 @@ async function ShiftReport({
     const initialFormat = params.format === "xlsx" || params.format === "pdf"
         ? params.format
         : delivery?.attachmentFormat ?? "pdf";
-    const deliveryLabels = {
-        Pending: "Queued",
-        Sending: "Awaiting confirmation",
-        Sent: "Sent",
-        Failed: "Needs review",
-        Uncertain: "Needs review",
-    };
-    const deliveryLabel = delivery ? deliveryLabels[delivery.deliveryStatus] : "Not sent";
+    const deliveryLabel = delivery ? reportDeliveryLabels[delivery.deliveryStatus] : "Not sent";
 
     const deliveryColor = !delivery || reportIsPending
         ? "bg-slate-100 text-slate-700"
@@ -376,8 +369,7 @@ async function ShiftReport({
                         </h2>
 
                         <p className="mt-1 text-xs text-slate-500">
-                            Current task details. The saved email snapshot
-                            remains unchanged after submission.
+                            Task details for this shift. Handed-over tasks show the progress recorded at transfer.
                         </p>
                     </div>
 
@@ -423,7 +415,7 @@ async function ShiftReport({
                                                 {task.notes && (
                                                     <details className="mt-2">
                                                         <summary className="cursor-pointer text-xs font-medium text-slate-600">
-                                                            View current note
+                                                            View note
                                                         </summary>
 
                                                         <p className="mt-2 whitespace-pre-wrap rounded-lg bg-amber-50 p-3 text-sm text-slate-700 [overflow-wrap:anywhere]">

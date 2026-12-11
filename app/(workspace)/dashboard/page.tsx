@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getCurrentShiftKey, getShiftTasks } from "../../../lib/workspace-api";
+import { getCurrentShiftKey, getPreviousShiftReportStatus, getShiftTasks, reportDeliveryLabels } from "../../../lib/workspace-api";
+import { taskReviewFilters } from "../../../lib/shift-readiness";
 import RecentTaskActivity from "../../../components/RecentTaskActivity";
 import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
 import TaskStatusBadge from "../../../components/TaskStatusBadge";
@@ -11,7 +12,10 @@ async function DashboardOverview() {
     await connection();
 
     const shift = await getCurrentShiftKey();
-    const tasks = await getShiftTasks(shift.date, shift.name);
+    const [tasks, previousReport] = await Promise.all([
+        getShiftTasks(shift.date, shift.name),
+        getPreviousShiftReportStatus(shift),
+    ]);
 
     const completedTasks = tasks.filter(
         (task) => task.status === "Completed",
@@ -20,12 +24,14 @@ async function DashboardOverview() {
     const openTasks = tasks.filter(
         (task) => task.status !== "Completed",
     );
+    const needsHandoverDetails = openTasks.some(
+        (task) => taskReviewFilters.unassigned.matches(task) || taskReviewFilters["missing-notes"].matches(task),
+    );
 
     const carriedOverTasks = tasks.filter(
         (task) => Boolean(task.carriedOver),
     );
 
-    const openCarryOvers = openTasks.filter(task => Boolean(task.carriedOver));
     const attentionTasks = openTasks.filter(
         (task) => task.isOverdue || task.status === "Blocked" || task.carriedOver,
     );
@@ -105,6 +111,44 @@ async function DashboardOverview() {
                     </div>
                 ))}
             </dl>
+
+            <section aria-labelledby="shift-readiness-title" className="mt-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <h2 id="shift-readiness-title" className="text-xl font-semibold">Shift readiness</h2>
+                        <p className="mt-1 text-sm text-slate-600">
+                            {tasks.length === 0 ? "No tasks listed for this shift."
+                                : openTasks.length === 0 ? "All tasks are complete."
+                                    : needsHandoverDetails ? "Add missing owners and handover notes before shift change."
+                                        : "All unfinished tasks have an owner and a handover note."}
+                        </p>
+                    </div>
+                    <Link
+                        href={{ pathname: "/reports", query: { date: previousReport.shift.date, shift: previousReport.shift.name } }}
+                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-amber-400 hover:bg-amber-50"
+                    >
+                        <span className="block font-semibold">
+                            Previous shift report · {previousReport.deliveryStatus ? reportDeliveryLabels[previousReport.deliveryStatus] : "Not sent"}
+                        </span>
+                        <span className="text-xs capitalize text-slate-600">
+                            {previousReport.shift.name} shift · {previousReport.shift.date}
+                        </span>
+                    </Link>
+                </div>
+                <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+                    {Object.entries(taskReviewFilters).map(([review, filter]) => (
+                        <li key={review}>
+                            <Link
+                                href={{ pathname: "/shift-tasks", query: { review } }}
+                                className="flex h-full flex-wrap items-center justify-between gap-x-2 rounded-lg border border-slate-200 px-2.5 py-2 text-sm hover:border-amber-400 hover:bg-amber-50"
+                            >
+                                <span>{filter.label}</span>
+                                <span className="font-semibold tabular-nums">{tasks.filter(filter.matches).length}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
 
             <div className="mt-3 grid grid-cols-1 items-start gap-3 xl:grid-cols-3">
                 <div className="min-w-0 space-y-3 xl:col-span-2">
@@ -287,25 +331,6 @@ async function DashboardOverview() {
                             completed.
                         </p>
 
-                        <dl className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm">
-                            <div className="flex justify-between gap-2">
-                                <dt className="text-slate-600">
-                                    Remaining tasks
-                                </dt>
-                                <dd className="font-semibold">
-                                    {openTasks.length}
-                                </dd>
-                            </div>
-
-                            <div className="flex justify-between gap-2">
-                                <dt className="text-slate-600">
-                                    Open carry-overs
-                                </dt>
-                                <dd className="font-semibold">
-                                    {openCarryOvers.length}
-                                </dd>
-                            </div>
-                        </dl>
                     </section>
 
                     <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">

@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import TaskNotes from "./TaskNotes";
 import TaskFollowUpEditor from "./TaskFollowUpEditor";
 import TaskStatusBadge from "./TaskStatusBadge";
 import type { ShiftTask, TaskAssignee } from "../lib/workspace-api";
+import { taskReviewFilters, type TaskReview } from "../lib/shift-readiness";
 import SubmitButton from "./SubmitButton";
 import TaskActionForm from "./TaskActionForm";
 import { removeShiftTask, updateTaskStatus } from "../app/(workspace)/shift-tasks/actions";
@@ -14,6 +16,7 @@ interface Props {
     tasks: ShiftTask[];
     assignees: TaskAssignee[];
     shiftLabel: string;
+    review?: TaskReview;
 }
 
 function nextTaskAction(task: ShiftTask) {
@@ -30,6 +33,7 @@ export default function ShiftTaskWorkspace({
     tasks,
     assignees,
     shiftLabel,
+    review,
 }: Props) {
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("All");
@@ -38,8 +42,10 @@ export default function ShiftTaskWorkspace({
     const [taskToRemove, setTaskToRemove] = useState<Pick<ShiftTask, "id" | "name"> | null>(null);
     const [isRemoving, startRemoval] = useTransition();
     const removalDialog = useRef<HTMLDialogElement>(null);
+    const reviewFilter = review ? taskReviewFilters[review] : undefined;
 
     const filteredTasks = tasks.filter((task) => {
+        if (reviewFilter && !reviewFilter.matches(task)) return false;
         const query = search.trim().toLowerCase();
 
         const matchesSearch =
@@ -160,15 +166,22 @@ export default function ShiftTaskWorkspace({
                         className="text-xs text-slate-500"
                     >
                         Showing {filteredTasks.length} of {tasks.length} tasks
+                        {reviewFilter && ` · ${reviewFilter.label}`}
                     </p>
 
-                    <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="text-xs font-semibold text-slate-700 underline underline-offset-4"
-                    >
-                        Clear filters
-                    </button>
+                    {reviewFilter ? (
+                        <Link href="/shift-tasks" className="text-xs font-semibold text-slate-700 underline underline-offset-4">
+                            Clear filters
+                        </Link>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={clearFilters}
+                            className="text-xs font-semibold text-slate-700 underline underline-offset-4"
+                        >
+                            Clear filters
+                        </button>
+                    )}
                 </div>
             </section>
 
@@ -379,6 +392,7 @@ export default function ShiftTaskWorkspace({
                                 />
 
                                 <input type="hidden" name="status" value={statusAction.status} />
+                                <input type="hidden" name="revision" value={selectedTask.followUpRevision} />
 
                                 <SubmitButton
                                     label={statusAction.label}
