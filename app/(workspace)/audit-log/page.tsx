@@ -59,6 +59,7 @@ function readable(value: string) {
 function eventLabel(event: AuditEvent) {
     if (event.action === "tasks.status_changed") {
         if (event.details.to === "Completed") return "Task completed";
+        if (event.details.to === "In progress") return event.details.startRecorded ? "Task started" : "Task resumed";
         if (event.details.to === "Blocked") return "Task blocked";
         if (event.details.to === "Pending") return event.details.from === "Blocked" ? "Task unblocked" : "Task reopened";
     }

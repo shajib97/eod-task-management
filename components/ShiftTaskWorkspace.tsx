@@ -14,6 +14,16 @@ interface Props {
     shiftLabel: string;
 }
 
+function nextTaskAction(task: ShiftTask) {
+    if (task.status === "Completed") return { status: "Pending", label: "Reopen task", action: "Reopen" };
+    if (task.status === "In progress" || (task.status === "Blocked" && task.startedAtDhaka)) {
+        return { status: "Completed", label: "Mark complete", action: "Complete" };
+    }
+    if (task.status === "Blocked") return { status: "In progress", label: "Unblock and start", action: "Unblock and start" };
+    if (task.startedAtDhaka) return { status: "In progress", label: "Resume task", action: "Resume" };
+    return { status: "In progress", label: "Start task", action: "Start" };
+}
+
 export default function ShiftTaskWorkspace({
     tasks,
     assignees,
@@ -48,6 +58,7 @@ export default function ShiftTaskWorkspace({
         filteredTasks.find((task) => task.id === selectedId) ??
         filteredTasks[0] ??
         null;
+    const statusAction = selectedTask && nextTaskAction(selectedTask);
 
     function clearFilters() {
         setSearch("");
@@ -92,6 +103,7 @@ export default function ShiftTaskWorkspace({
                         >
                             <option value="All">All statuses</option>
                             <option value="Pending">Pending</option>
+                            <option value="In progress">In progress</option>
                             <option value="Blocked">Blocked</option>
                             <option value="Completed">Completed</option>
                         </select>
@@ -294,17 +306,16 @@ export default function ShiftTaskWorkspace({
                                     </dd>
                                 </div>
 
-                                {selectedTask.status === "Completed" && (
-                                    <div className="col-span-2">
-                                        <dt className="text-xs text-slate-500">
-                                            Completed at · Dhaka
-                                        </dt>
-
-                                        <dd className="mt-1">
-                                            {selectedTask.completedAtDhaka ?? "—"}
-                                        </dd>
-                                    </div>
-                                )}
+                                <div>
+                                    <dt className="text-xs text-slate-500">Started at · Dhaka</dt>
+                                    <dd className="mt-1">
+                                        {selectedTask.startedAtDhaka ?? (selectedTask.status === "Completed" ? "Not recorded" : "Not started")}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-xs text-slate-500">Completed at · Dhaka</dt>
+                                    <dd className="mt-1">{selectedTask.completedAtDhaka ?? "—"}</dd>
+                                </div>
                             </dl>
                             <TaskFollowUpEditor key={selectedTask.id} task={selectedTask} assignees={assignees} />
                         </>
@@ -334,7 +345,7 @@ export default function ShiftTaskWorkspace({
                         ))}
                     </section>
 
-                    {selectedTask && (
+                    {selectedTask && statusAction && (
                         <div className="mt-3 border-t border-slate-100 pt-3">
                             <form action={updateTaskStatus}>
                                 <input
@@ -343,27 +354,12 @@ export default function ShiftTaskWorkspace({
                                     value={selectedTask.id}
                                 />
 
-                                <input
-                                    type="hidden"
-                                    name="status"
-                                    value={
-                                        selectedTask.status === "Completed"
-                                            ? "Pending"
-                                            : "Completed"
-                                    }
-                                />
+                                <input type="hidden" name="status" value={statusAction.status} />
 
                                 <SubmitButton
-                                    label={
-                                        selectedTask.status === "Completed"
-                                            ? "Reopen task"
-                                            : "Mark complete"
-                                    }
+                                    label={statusAction.label}
                                     pendingLabel="Saving…"
-                                    ariaLabel={`${selectedTask.status === "Completed"
-                                            ? "Reopen"
-                                            : "Complete"
-                                        }: ${selectedTask.name}`}
+                                    ariaLabel={`${statusAction.action}: ${selectedTask.name}`}
                                     className="w-full rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                                 />
                             </form>

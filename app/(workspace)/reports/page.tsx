@@ -7,6 +7,7 @@ import {
 import ReportFileControls from "../../../components/ReportFileControls";
 import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
 import TaskStatusBadge from "../../../components/TaskStatusBadge";
+import TaskTiming from "../../../components/TaskTiming";
 
 type SearchParams = Promise<{
     date?: string | string[];
@@ -31,7 +32,7 @@ function isValidDate(value: string) {
 
 function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
     const { shift, tasks, legacyText } = snapshot;
-    const headers = ["Task ID", "Task", "Status", "Origin", "Completed at (Dhaka)", "Handed to", "Owner", "Due (Dhaka)", "Blocker", "Ticket", "Notes"];
+    const headers = ["Task ID", "Task", "Status", "Origin", "Started at (Dhaka)", "Completed at (Dhaka)", "Handed to", "Owner", "Due (Dhaka)", "Blocker", "Ticket", "Notes"];
     return (
         <>
             <p className="mb-2 text-sm text-slate-600">
@@ -44,6 +45,7 @@ function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
                     <p className="mb-2 text-sm text-slate-600">
                         Total: {tasks.length} · Completed: {tasks.filter(task => task.reportStatus === "Completed").length}
                         {" · "}Pending: {tasks.filter(task => task.reportStatus === "Pending").length}
+                        {" · "}In progress: {tasks.filter(task => task.reportStatus === "In progress").length}
                         {" · "}Blocked: {tasks.filter(task => task.reportStatus === "Blocked").length}
                         {" · "}Handed over: {tasks.filter(task => task.reportStatus === "Handed over").length}
                     </p>
@@ -61,6 +63,7 @@ function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
                                             <td className="min-w-40 font-medium [overflow-wrap:anywhere]">{task.name}</td>
                                             <td className="whitespace-nowrap">{task.reportStatus}</td>
                                             <td>{task.carriedIn ? "Earlier shift" : "Current shift"}</td>
+                                            <td>{task.startedAtDhaka}</td>
                                             <td>{task.completedAtDhaka}</td>
                                             <td>{[task.nextShiftDate, task.nextShiftName].filter(Boolean).join(" ")}</td>
                                             <td className="min-w-36 [overflow-wrap:anywhere]">{task.ownerEmail}</td>
@@ -195,6 +198,11 @@ async function ShiftReport({
             accent: "border-orange-400",
         },
         {
+            label: "In progress",
+            count: tasks.filter(task => task.reportStatus === "In progress").length,
+            accent: "border-blue-400",
+        },
+        {
             label: "Blocked",
             count: tasks.filter(task => task.reportStatus === "Blocked").length,
             accent: "border-red-200",
@@ -282,7 +290,7 @@ async function ShiftReport({
                     </span>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-5">
+                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                     {summary.map((item) => (
                         <div
                             key={item.label}
@@ -325,7 +333,7 @@ async function ShiftReport({
                                         <th scope="col">Task</th>
                                         <th scope="col">Status</th>
                                         <th scope="col">
-                                            Completed at · Dhaka
+                                            Timing · Dhaka
                                         </th>
                                         <th scope="col">Handed to</th>
                                     </tr>
@@ -364,7 +372,7 @@ async function ShiftReport({
                                             </td>
 
                                             <td className="min-w-40 align-top text-xs text-slate-600">
-                                                {task.completedAtDhaka ?? "—"}
+                                                <TaskTiming startedAtDhaka={task.startedAtDhaka} completedAtDhaka={task.completedAtDhaka} />
                                             </td>
 
                                             <td className="min-w-32 align-top text-xs text-slate-600">

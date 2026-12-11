@@ -35,7 +35,7 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             : path === "/api/workspace/shifts/current" ? { date: "2026-11-27", name: "morning" }
             : path === "/api/workspace/tasks" ? [{
                 id: 7, name: "Follow-up fixture", notes: null, status: "Blocked", carriedOver: 1,
-                completedAtDhaka: null, ownerId: "fixture", ownerEmail: "user@example.test",
+                startedAtDhaka: "27-11-2026 09:10:00 AM", completedAtDhaka: null, ownerId: "fixture", ownerEmail: "user@example.test",
                 dueAtDhaka: "2026-11-27T09:30", isOverdue: 1, blockerReason: "Awaiting verification",
                 blockerTicket: "INC-123", followUpRevision: 1,
             }]
@@ -124,7 +124,13 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
         assert.match(html, /INC-123/);
         assert.match(html, /2026-11-27T09:30\+06:00/);
         assert.match(html, /user@example\.test/);
-        if (path === "/shift-tasks") assert.match(html, />Edit follow-up</);
+        assert.match(html, /27-11-2026 09:10:00 AM/);
+        if (path === "/shift-tasks") {
+            assert.match(html, />Edit follow-up</);
+            assert.match(html, />Started at · Dhaka</);
+            assert.match(html, />Completed at · Dhaka</);
+            assert.match(html, />Mark complete</);
+        }
     }
 
     const legacySignup = await fetch(base + "/sign-up", { redirect: "manual" });

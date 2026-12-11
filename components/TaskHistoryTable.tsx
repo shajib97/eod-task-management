@@ -108,6 +108,7 @@ export default function TaskHistoryTable({
                     >
                         <option value="All">All statuses</option>
                         <option value="Completed">Completed</option>
+                        <option value="In progress">In progress</option>
                         <option value="Blocked">Blocked</option>
                         <option value="Pending">Pending / reopened</option>
                     </select>

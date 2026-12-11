@@ -6,6 +6,7 @@ import { requireOperator } from "../../../lib/permissions";
 import { getCurrentShiftKey, getShiftTasks } from "../../../lib/workspace-api";
 import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
 import TaskStatusBadge from "../../../components/TaskStatusBadge";
+import TaskTiming from "../../../components/TaskTiming";
 import HandoverTransferHistory from "../../../components/HandoverTransferHistory";
 
 async function HandoverContent() {
@@ -126,6 +127,9 @@ async function HandoverContent() {
                                         <TaskStatusBadge status={task.status} />
                                     </div>
                                     <TaskFollowUpSummary task={task} />
+                                    {task.startedAtDhaka && (
+                                        <p className="mt-1 text-xs text-slate-600">Started {task.startedAtDhaka} · Dhaka</p>
+                                    )}
 
                                     <div className="mt-2 rounded-lg bg-slate-50 p-3">
                                         <p className="text-xs font-semibold text-slate-600">
@@ -169,12 +173,11 @@ async function HandoverContent() {
                                             Task #{task.id}
                                         </p>
 
-                                        {task.completedAtDhaka && (
-                                            <p className="mt-1 text-xs text-emerald-700">
-                                                Completed:{" "}
-                                                {task.completedAtDhaka}
-                                                {" · Dhaka"}
-                                            </p>
+                                        {(task.startedAtDhaka || task.completedAtDhaka) && (
+                                            <div className="mt-1">
+                                                <p className="text-xs font-semibold text-slate-500">Timing · Dhaka</p>
+                                                <TaskTiming startedAtDhaka={task.startedAtDhaka} completedAtDhaka={task.completedAtDhaka} />
+                                            </div>
                                         )}
                                     </li>
                                 ))}

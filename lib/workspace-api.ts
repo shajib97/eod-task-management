@@ -7,7 +7,7 @@ export type ShiftKey = {
     name: "morning" | "evening" | "night";
 };
 
-export type TaskStatus = "Pending" | "Completed" | "Blocked";
+export type TaskStatus = "Pending" | "In progress" | "Completed" | "Blocked";
 export type TaskAssignee = { id: string; email: string };
 
 export type ShiftTask = {
@@ -16,6 +16,7 @@ export type ShiftTask = {
     notes: string | null;
     status: TaskStatus;
     carriedOver: number;
+    startedAtDhaka: string | null;
     completedAtDhaka: string | null;
     ownerId: string | null;
     ownerEmail: string | null;
@@ -32,6 +33,7 @@ export type ShiftReportTask = {
     notes: string | null;
     reportStatus: TaskStatus | "Handed over";
     carriedIn: number;
+    startedAtDhaka?: string | null;
     completedAtDhaka: string | null;
     nextShiftDate: string | null;
     nextShiftName: ShiftKey["name"] | null;

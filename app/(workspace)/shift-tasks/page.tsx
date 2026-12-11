@@ -20,7 +20,8 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
     ).length;
 
     const blocked = tasks.filter(task => task.status === "Blocked").length;
-    const pending = tasks.length - completed - blocked;
+    const inProgress = tasks.filter(task => task.status === "In progress").length;
+    const pending = tasks.length - completed - blocked - inProgress;
 
     const carriedOver = tasks.filter(
         (task) => Boolean(task.carriedOver),
@@ -61,6 +62,7 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600">
                             <p className="whitespace-nowrap">Total: <strong className="text-slate-900">{tasks.length}</strong></p>
                             <p className="whitespace-nowrap">Pending: <strong className="text-amber-700">{pending}</strong></p>
+                            <p className="whitespace-nowrap">In progress: <strong className="text-blue-700">{inProgress}</strong></p>
                             <p className="whitespace-nowrap">Blocked: <strong className="text-red-700">{blocked}</strong></p>
                             <p className="whitespace-nowrap">Completed: <strong className="text-emerald-700">{completed}</strong></p>
                             <p className="whitespace-nowrap">Carried over: <strong className="text-blue-700">{carriedOver}</strong></p>

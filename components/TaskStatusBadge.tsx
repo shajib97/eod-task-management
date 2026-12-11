@@ -2,6 +2,7 @@ import type { TaskStatus } from "../lib/workspace-api";
 
 const colors = {
     Pending: "badge-warning",
+    "In progress": "badge-info",
     Completed: "badge-success",
     Blocked: "bg-red-100 text-red-800 border-red-200",
     "Handed over": "badge-info",

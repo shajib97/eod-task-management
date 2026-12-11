@@ -5,6 +5,7 @@ import { getCurrentShiftKey, getShiftTasks } from "../../../lib/workspace-api";
 import RecentTaskActivity from "../../../components/RecentTaskActivity";
 import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
 import TaskStatusBadge from "../../../components/TaskStatusBadge";
+import TaskTiming from "../../../components/TaskTiming";
 
 async function DashboardOverview() {
     await connection();
@@ -198,7 +199,7 @@ async function DashboardOverview() {
                                             <th scope="col">Origin</th>
                                             <th scope="col">Status</th>
                                             <th scope="col">
-                                                Completed at · Dhaka
+                                                Timing · Dhaka
                                             </th>
                                         </tr>
                                     </thead>
@@ -235,9 +236,7 @@ async function DashboardOverview() {
                                                 </td>
 
                                                 <td className="min-w-44 align-top text-sm text-slate-600">
-                                                    {task.status === "Completed"
-                                                        ? task.completedAtDhaka ?? "—"
-                                                        : "—"}
+                                                    <TaskTiming startedAtDhaka={task.startedAtDhaka} completedAtDhaka={task.completedAtDhaka} />
                                                 </td>
                                             </tr>
                                         ))}

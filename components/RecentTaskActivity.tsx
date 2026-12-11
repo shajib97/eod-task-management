@@ -2,6 +2,13 @@ import Link from "next/link";
 import { getRecentTaskActivity } from "../lib/workspace-api";
 import { requireOperator } from "../lib/permissions";
 
+const statusActivity = {
+    Pending: { color: "bg-amber-500", message: "changed task status to Pending" },
+    "In progress": { color: "bg-blue-400", message: "started or resumed a task" },
+    Blocked: { color: "bg-red-600", message: "marked a task as blocked" },
+    Completed: { color: "bg-emerald-500", message: "completed a task" },
+};
+
 export default async function RecentTaskActivity() {
     await requireOperator();
 
@@ -33,9 +40,7 @@ export default async function RecentTaskActivity() {
             ) : (
                 <ol className="mt-2 space-y-2">
                     {entries.map((entry) => {
-                        const completed =
-                            entry.newStatus === "Completed";
-                        const blocked = entry.newStatus === "Blocked";
+                        const activity = statusActivity[entry.newStatus];
 
                         return (
                             <li
@@ -44,10 +49,7 @@ export default async function RecentTaskActivity() {
                             >
                                 <span
                                     aria-hidden="true"
-                                    className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${completed
-                                        ? "bg-emerald-500"
-                                        : blocked ? "bg-red-600" : "bg-amber-500"
-                                        }`}
+                                    className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${activity.color}`}
                                 />
 
                                 <div className="min-w-0">
@@ -56,9 +58,7 @@ export default async function RecentTaskActivity() {
                                             {entry.changedByEmail ??
                                                 "Officer name not recorded"}
                                         </span>{" "}
-                                        {completed
-                                            ? "completed a task"
-                                            : blocked ? "marked a task as blocked" : "changed task status to Pending"}
+                                        {activity.message}
                                     </p>
 
                                     <p className="mt-1 text-sm text-slate-600 [overflow-wrap:anywhere]">
