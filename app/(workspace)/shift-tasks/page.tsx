@@ -2,15 +2,15 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import SubmitButton from "../../../components/SubmitButton";
 import ShiftTaskWorkspace from "../../../components/ShiftTaskWorkspace";
+import TaskActionForm from "../../../components/TaskActionForm";
 import { getCurrentShiftKey, getShiftTasks, getTaskAssignees } from "../../../lib/workspace-api";
 import {
     addTask,
     generateShiftChecklist,
 } from "./actions";
 
-async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, "searchParams">) {
+async function ShiftChecklist() {
     await connection();
-    const invalidTask = (await searchParams).task === "invalid";
 
     const shift = await getCurrentShiftKey();
     const [tasks, assignees] = await Promise.all([getShiftTasks(shift.date, shift.name), getTaskAssignees()]);
@@ -49,13 +49,13 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                             </p>
                         </div>
 
-                        <form action={generateShiftChecklist}>
+                        <TaskActionForm action={generateShiftChecklist}>
                             <SubmitButton
                                 label="Generate checklist"
                                 pendingLabel="Generating…"
                                 className="rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                             />
-                        </form>
+                        </TaskActionForm>
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -81,17 +81,12 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                 </div>
 
                 <div className="border-t border-slate-100 bg-amber-50/50 p-3 sm:p-4">
-                    <details open={invalidTask || undefined}>
+                    <details>
                         <summary className="cursor-pointer text-sm font-semibold text-slate-800">
                             Add custom task
                         </summary>
 
-                        {invalidTask && (
-                            <p role="alert" className="mt-2 text-sm text-red-800">
-                                Task name must contain 1–120 characters.
-                            </p>
-                        )}
-                        <form
+                        <TaskActionForm
                             action={addTask}
                             className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end"
                         >
@@ -115,7 +110,7 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
                                 pendingLabel="Saving…"
                                 className="rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                             />
-                        </form>
+                        </TaskActionForm>
                     </details>
                 </div>
             </section>
@@ -129,7 +124,7 @@ async function ShiftChecklist({ searchParams }: Pick<PageProps<"/shift-tasks">, 
     );
 }
 
-export default function ShiftTasksPage({ searchParams }: PageProps<"/shift-tasks">) {
+export default function ShiftTasksPage() {
     return (
         <div className="space-y-3 pb-2">
             <header>
@@ -153,7 +148,7 @@ export default function ShiftTasksPage({ searchParams }: PageProps<"/shift-tasks
                     </div>
                 }
             >
-                <ShiftChecklist searchParams={searchParams} />
+                <ShiftChecklist />
             </Suspense>
         </div>
     );

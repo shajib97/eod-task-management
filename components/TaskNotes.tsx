@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { updateTaskNotes } from "../app/(workspace)/shift-tasks/actions";
 
 interface TaskNotesProps {
@@ -53,6 +54,7 @@ export default function TaskNotes({
                 return;
             }
 
+            toast.success(result.message);
             setEditing(false);
             router.refresh();
         } catch {

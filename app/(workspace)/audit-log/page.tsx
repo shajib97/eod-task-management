@@ -33,6 +33,7 @@ const actionLabels: Record<string, string> = {
     "access.invitation": "Invitation email",
     "access.admin_denied": "Admin access denied",
     "tasks.created": "Task created",
+    "tasks.removed": "Task removed from shift",
     "tasks.status_changed": "Task status changed",
     "tasks.notes_changed": "Task notes changed",
     "tasks.follow_up_changed": "Task follow-up changed",

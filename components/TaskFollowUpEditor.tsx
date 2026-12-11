@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import toast from "react-hot-toast";
 import { updateTaskFollowUp } from "../app/(workspace)/shift-tasks/actions";
 import type { ShiftTask, TaskAssignee } from "../lib/workspace-api";
 import TaskFollowUpSummary from "./TaskFollowUpSummary";
@@ -31,8 +32,12 @@ export default function TaskFollowUpEditor({ task, assignees }: { task: ShiftTas
         setResult(null);
         try {
             const response = await updateTaskFollowUp(data);
-            setResult(response);
-            if (response.success) setRevision(null);
+            if (response.success) {
+                toast.success(response.message);
+                setRevision(null);
+            } else {
+                setResult(response);
+            }
             router.refresh();
         } catch {
             setResult({ success: false, message: "Could not save the task details. Your draft is still here." });

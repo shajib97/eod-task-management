@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { Toaster } from "react-hot-toast";
 import { workspaceThemeCookie, type WorkspaceTheme } from "../lib/workspace-theme";
 
 const ThemeContext = createContext<{
@@ -21,6 +22,16 @@ export function WorkspaceThemeProvider({
         <ThemeContext.Provider value={{ theme, setTheme }}>
             <div data-theme={theme} className="workspace-shell min-h-screen bg-slate-100 text-slate-900">
                 {children}
+                <Toaster
+                    position="bottom-right"
+                    toastOptions={{
+                        style: {
+                            background: "var(--workspace-surface, #fff)",
+                            color: "var(--workspace-text, #0f172a)",
+                            border: "1px solid var(--workspace-border, #e2e8f0)",
+                        },
+                    }}
+                />
             </div>
         </ThemeContext.Provider>
     );

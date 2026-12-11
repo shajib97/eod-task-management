@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import toast from "react-hot-toast";
 import TaskNotes from "./TaskNotes";
 import TaskFollowUpEditor from "./TaskFollowUpEditor";
 import TaskStatusBadge from "./TaskStatusBadge";
 import type { ShiftTask, TaskAssignee } from "../lib/workspace-api";
 import SubmitButton from "./SubmitButton";
-import { updateTaskStatus } from "../app/(workspace)/shift-tasks/actions";
+import TaskActionForm from "./TaskActionForm";
+import { removeShiftTask, updateTaskStatus } from "../app/(workspace)/shift-tasks/actions";
 
 interface Props {
     tasks: ShiftTask[];
@@ -33,6 +35,9 @@ export default function ShiftTaskWorkspace({
     const [status, setStatus] = useState("All");
     const [origin, setOrigin] = useState("All");
     const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [taskToRemove, setTaskToRemove] = useState<Pick<ShiftTask, "id" | "name"> | null>(null);
+    const [isRemoving, startRemoval] = useTransition();
+    const removalDialog = useRef<HTMLDialogElement>(null);
 
     const filteredTasks = tasks.filter((task) => {
         const query = search.trim().toLowerCase();
@@ -64,6 +69,23 @@ export default function ShiftTaskWorkspace({
         setSearch("");
         setStatus("All");
         setOrigin("All");
+    }
+
+    function confirmRemoval(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!taskToRemove || isRemoving) return;
+        const data = new FormData();
+        data.set("id", String(taskToRemove.id));
+        removalDialog.current?.close();
+        startRemoval(async () => {
+            try {
+                const result = await removeShiftTask(data);
+                if (result.success) toast.success(result.message);
+                else toast.error(result.message);
+            } catch {
+                toast.error("The task could not be removed. Try again.");
+            }
+        });
     }
 
     return (
@@ -184,7 +206,7 @@ export default function ShiftTaskWorkspace({
                                         <th scope="col">Task</th>
                                         <th scope="col">Origin</th>
                                         <th scope="col">Status</th>
-                                        <th scope="col">Details</th>
+                                        <th scope="col"><span className="sr-only">Actions</span></th>
                                     </tr>
                                 </thead>
 
@@ -196,18 +218,16 @@ export default function ShiftTaskWorkspace({
                                         return (
                                             <tr
                                                 key={task.id}
+                                                onClick={() => setSelectedId(task.id)}
                                                 className={
                                                     selected
-                                                        ? "bg-amber-50"
-                                                        : "hover:bg-slate-50"
+                                                        ? "cursor-pointer bg-amber-50"
+                                                        : "cursor-pointer hover:bg-slate-50"
                                                 }
                                             >
                                                 <td className="min-w-48 align-top">
                                                     <button
                                                         type="button"
-                                                        onClick={() =>
-                                                            setSelectedId(task.id)
-                                                        }
                                                         aria-pressed={selected}
                                                         aria-controls="task-details"
                                                         className="rounded text-left font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
@@ -232,17 +252,21 @@ export default function ShiftTaskWorkspace({
                                                     <TaskStatusBadge status={task.status} />
                                                 </td>
 
-                                                <td className="align-top">
+                                                <td className="w-1 align-top">
                                                     <button
                                                         type="button"
-                                                        onClick={() =>
-                                                            setSelectedId(task.id)
-                                                        }
-                                                        aria-label={`View details for ${task.name}`}
-                                                        aria-controls="task-details"
-                                                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-amber-400 hover:bg-amber-50"
+                                                        disabled={isRemoving}
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            setTaskToRemove(task);
+                                                            removalDialog.current?.showModal();
+                                                        }}
+                                                        aria-label={`Remove ${task.name} from this shift`}
+                                                        aria-haspopup="dialog"
+                                                        title="Remove from this shift"
+                                                        className="grid size-8 cursor-pointer place-items-center rounded-md text-lg font-semibold leading-none text-slate-600 hover:bg-red-100 hover:text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-wait disabled:opacity-50"
                                                     >
-                                                        View
+                                                        <span aria-hidden="true">×</span>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -347,7 +371,7 @@ export default function ShiftTaskWorkspace({
 
                     {selectedTask && statusAction && (
                         <div className="mt-3 border-t border-slate-100 pt-3">
-                            <form action={updateTaskStatus}>
+                            <TaskActionForm action={updateTaskStatus}>
                                 <input
                                     type="hidden"
                                     name="id"
@@ -362,11 +386,39 @@ export default function ShiftTaskWorkspace({
                                     ariaLabel={`${statusAction.action}: ${selectedTask.name}`}
                                     className="w-full rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                                 />
-                            </form>
+                            </TaskActionForm>
                         </div>
                     )}
                 </aside>
             </div>
+            <dialog
+                ref={removalDialog}
+                aria-labelledby="remove-task-title"
+                aria-describedby="remove-task-description"
+                className="fixed top-1/2 right-auto bottom-auto left-1/2 m-0 max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl backdrop:bg-black/50"
+            >
+                <h2 id="remove-task-title" className="text-lg font-semibold">Remove task?</h2>
+                <p id="remove-task-description" className="mt-2 text-sm text-slate-600 [overflow-wrap:anywhere]">
+                    Remove <strong className="text-slate-900">{taskToRemove?.name}</strong> from this shift’s checklist?
+                </p>
+                <form onSubmit={confirmRemoval} className="mt-5 flex flex-wrap justify-end gap-2">
+                    <button
+                        type="button"
+                        autoFocus
+                        onClick={() => removalDialog.current?.close()}
+                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-amber-500"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={!taskToRemove || isRemoving}
+                        className="rounded-lg bg-[#a62b37] px-3 py-2 text-sm font-semibold text-[#fff] hover:bg-[#8b1e2a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:opacity-60"
+                    >
+                        Remove task
+                    </button>
+                </form>
+            </dialog>
         </div>
     );
 }

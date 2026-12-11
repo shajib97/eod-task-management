@@ -1,20 +1,33 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { mutate } from "../../../lib/backend";
 
 export async function addTask(formData: FormData) {
     const result = await mutate<{ status: "invalid" } | undefined>("/tasks", formData);
-    if (result?.status === "invalid") redirect("/shift-tasks?task=invalid");
+    if (result?.status === "invalid") {
+        return { success: false, message: "Task name must contain 1–120 characters." };
+    }
     revalidatePath("/shift-tasks");
     revalidatePath("/dashboard");
-    redirect("/shift-tasks");
+    return { success: true, message: "Task added to this shift." };
 }
 
 export async function updateTaskStatus(formData: FormData) {
     await mutate<void>("/tasks/status", formData);
     revalidateTaskChanges();
+    const status = formData.get("status");
+    const message = status === "Completed" ? "Task completed."
+        : status === "Pending" ? "Task reopened."
+            : "Task started.";
+    return { success: true, message };
+}
+
+export async function removeShiftTask(formData: FormData) {
+    const result = await mutate<{ success: boolean; message: string }>("/tasks/remove", formData);
+    if (result.success) revalidateTaskChanges();
+    else revalidatePath("/shift-tasks");
+    return result;
 }
 
 export async function updateTaskFollowUp(formData: FormData) {
@@ -36,6 +49,7 @@ export async function generateShiftChecklist() {
     await mutate<void>("/tasks/checklist");
     revalidatePath("/shift-tasks");
     revalidatePath("/dashboard");
+    return { success: true, message: "Shift checklist updated." };
 }
 
 export async function updateTaskNotes(formData: FormData) {
