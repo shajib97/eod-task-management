@@ -46,6 +46,8 @@ const actionLabels: Record<string, string> = {
     "templates.schedule_changed": "Template schedule changed",
     "templates.holiday_saved": "Checklist holiday saved",
     "templates.holiday_removed": "Checklist holiday removed",
+    "templates.bulk_imported": "Task templates imported",
+    "templates.reordered": "Checklist reordered",
     "reports.queued": "Report queued",
     "reports.delivery": "Report email delivery",
     "reports.reviewed": "Report delivery reviewed",

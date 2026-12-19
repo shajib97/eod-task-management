@@ -9,6 +9,8 @@ import SubmitButton from "../../../components/SubmitButton";
 import EditTaskTemplate from "../../../components/EditTaskTemplate";
 import TemplateScheduleFields from "../../../components/TemplateScheduleFields";
 import TaskActionForm from "../../../components/TaskActionForm";
+import BulkTemplateImport from "../../../components/BulkTemplateImport";
+import TemplateOrderPanel from "../../../components/TemplateOrderPanel";
 
 type SearchParams = Promise<{
     shift?: string | string[];
@@ -296,6 +298,10 @@ async function TemplatesContent({
                 </section>
 
                 <aside className="space-y-3">
+                    <BulkTemplateImport />
+                    <TemplateOrderPanel templates={templates.map(({ id, name, shift_name, scheduleMode, is_active }) => ({
+                        id, name, shift_name, scheduleMode, is_active,
+                    }))} />
                     <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="text-lg font-semibold">
                             Add task template

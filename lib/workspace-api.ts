@@ -105,11 +105,12 @@ export type TemplateSchedule = {
     firstDueOffsetMinutes?: number | null;
 };
 
-type TaskTemplate = TemplateSchedule & {
+export type TaskTemplate = TemplateSchedule & {
     id: number;
     name: string;
     shift_name: ShiftKey["name"];
     is_active: number;
+    displayOrder: number;
 };
 
 type ApprovedUser = {

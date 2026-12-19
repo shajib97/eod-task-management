@@ -257,6 +257,10 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.equal(templatesPage.status, 200);
     const templatesHtml = await templatesPage.text();
     assert.match(templatesHtml, /Edit schedule for Month-end fixture, Month-end/);
+    assert.match(templatesHtml, /Bulk import templates/);
+    assert.match(templatesHtml, /Preview import/);
+    assert.match(templatesHtml, /Reorder checklist/);
+    assert.match(templatesHtml, /aria-label="Template order"/);
     assert.match(templatesHtml, /Holiday calendar/);
     assert.match(templatesHtml, /Calendar fixture/);
 
