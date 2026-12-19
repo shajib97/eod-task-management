@@ -16,6 +16,9 @@ export type ShiftTask = {
     notes: string | null;
     status: TaskStatus;
     carriedOver: number;
+    handoverId: number | null;
+    acknowledgedAtDhaka: string | null;
+    acknowledgedByEmail: string | null;
     startedAtDhaka: string | null;
     completedAtDhaka: string | null;
     ownerId: string | null;
@@ -25,13 +28,15 @@ export type ShiftTask = {
     blockerReason: string | null;
     blockerTicket: string | null;
     followUpRevision: number;
+    scheduledAtDhaka: string | null;
+    isUpcoming: number;
 };
 
 export type ShiftReportTask = {
     id: number;
     name: string;
     notes: string | null;
-    reportStatus: TaskStatus | "Handed over";
+    reportStatus: TaskStatus | "Handed over" | "Missed";
     carriedIn: number;
     startedAtDhaka?: string | null;
     completedAtDhaka: string | null;
@@ -94,6 +99,10 @@ export type TemplateSchedule = {
     scheduleMode: "daily" | "weekdays" | "month-end" | "holidays";
     weekdaysMask: number;
     skipHolidays: number;
+    deadlineTime?: string | null;
+    recurrenceMinutes?: number | null;
+    holidayWeekOfMonth?: number;
+    firstDueOffsetMinutes?: number | null;
 };
 
 type TaskTemplate = TemplateSchedule & {
@@ -110,7 +119,7 @@ type ApprovedUser = {
     accountReady: number;
 };
 
-type Handover = {
+export type Handover = {
     id: number;
     task_id: number;
     task_name: string;
@@ -118,6 +127,8 @@ type Handover = {
     from_shift_name: string;
     to_date: string;
     to_shift_name: string;
+    acknowledgedAtDhaka: string | null;
+    acknowledgedByEmail: string | null;
 };
 
 type RecentActivity = Pick<TaskHistoryItem,

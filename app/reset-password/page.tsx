@@ -29,6 +29,7 @@ function PasswordResetForm() {
             if (error) {
                 setMessage(error.status === 429
                     ? "Too many attempts. Wait and try again."
+                    : error.status === 503 ? "The service is temporarily unavailable. Please try again shortly."
                     : token ? "This reset link could not be used. Request a new link." : "Could not request a reset. Try again.");
                 return;
             }

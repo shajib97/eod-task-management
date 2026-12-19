@@ -39,6 +39,7 @@ const actionLabels: Record<string, string> = {
     "tasks.follow_up_changed": "Task follow-up changed",
     "tasks.checklist_generated": "Checklist generation",
     "tasks.handed_over": "Tasks handed over",
+    "tasks.handover_acknowledged": "Handover acknowledged",
     "templates.created": "Template created",
     "templates.renamed": "Template renamed",
     "templates.status_changed": "Template status changed",

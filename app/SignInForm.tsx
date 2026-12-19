@@ -43,6 +43,10 @@ export default function SignInForm() {
                     setErrorMessage(
                         "Too many sign-in attempts. Please wait and try again."
                     );
+                } else if (error.status === 503) {
+                    setErrorMessage(
+                        "The service is temporarily unavailable. Please try again shortly."
+                    );
                 } else {
                     setErrorMessage(
                         "Unable to sign in. Check your email and password."

@@ -80,6 +80,7 @@ export default function TaskFollowUpEditor({ task, assignees }: { task: ShiftTas
                                     min="1000-01-02T00:00"
                                     max="9999-12-31T23:59"
                                     defaultValue={task.dueAtDhaka ?? ""}
+                                    readOnly={Boolean(task.scheduledAtDhaka)}
                                     className={fieldClass}
                                 />
                             </label>

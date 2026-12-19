@@ -5,6 +5,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import TaskNotes from "./TaskNotes";
 import TaskFollowUpEditor from "./TaskFollowUpEditor";
+import HandoverAcknowledgment from "./HandoverAcknowledgment";
 import TaskStatusBadge from "./TaskStatusBadge";
 import type { ShiftTask, TaskAssignee } from "../lib/workspace-api";
 import { taskReviewFilters, type TaskReview } from "../lib/shift-readiness";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 function nextTaskAction(task: ShiftTask) {
+    if (task.isUpcoming) return null;
     if (task.status === "Completed") return { status: "Pending", label: "Reopen task", action: "Reopen" };
     if (task.status === "In progress" || (task.status === "Blocked" && task.startedAtDhaka)) {
         return { status: "Completed", label: "Mark complete", action: "Complete" };
@@ -38,13 +40,16 @@ export default function ShiftTaskWorkspace({
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("All");
     const [origin, setOrigin] = useState("All");
+    const [showUpcoming, setShowUpcoming] = useState(Boolean(review));
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [taskToRemove, setTaskToRemove] = useState<Pick<ShiftTask, "id" | "name"> | null>(null);
     const [isRemoving, startRemoval] = useTransition();
     const removalDialog = useRef<HTMLDialogElement>(null);
     const reviewFilter = review ? taskReviewFilters[review] : undefined;
+    const upcomingCount = tasks.filter(task => Boolean(task.isUpcoming)).length;
 
     const filteredTasks = tasks.filter((task) => {
+        if (!showUpcoming && task.isUpcoming) return false;
         if (reviewFilter && !reviewFilter.matches(task)) return false;
         const query = search.trim().toLowerCase();
 
@@ -75,6 +80,7 @@ export default function ShiftTaskWorkspace({
         setSearch("");
         setStatus("All");
         setOrigin("All");
+        setShowUpcoming(false);
     }
 
     function confirmRemoval(event: FormEvent<HTMLFormElement>) {
@@ -160,7 +166,7 @@ export default function ShiftTaskWorkspace({
                     </label>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <p
                         role="status"
                         className="text-xs text-slate-500"
@@ -168,6 +174,12 @@ export default function ShiftTaskWorkspace({
                         Showing {filteredTasks.length} of {tasks.length} tasks
                         {reviewFilter && ` · ${reviewFilter.label}`}
                     </p>
+                    {upcomingCount > 0 && (
+                        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                            <input type="checkbox" checked={showUpcoming} onChange={event => setShowUpcoming(event.target.checked)} className="checkbox checkbox-xs" />
+                            Show upcoming checks ({upcomingCount})
+                        </label>
+                    )}
 
                     {reviewFilter ? (
                         <Link href="/shift-tasks" className="text-xs font-semibold text-slate-700 underline underline-offset-4">
@@ -253,6 +265,15 @@ export default function ShiftTaskWorkspace({
                                                     </p>
                                                     {task.ownerEmail && <p className="mt-1 text-xs text-slate-600 [overflow-wrap:anywhere]">{task.ownerEmail}</p>}
                                                     {Boolean(task.isOverdue) && <p className="mt-1 text-xs font-semibold text-red-700">Overdue</p>}
+                                                    {task.scheduledAtDhaka && (
+                                                        <p className="mt-1 text-xs font-medium text-slate-600">
+                                                            Check {task.scheduledAtDhaka.slice(11)}–{task.dueAtDhaka?.slice(11)} Dhaka
+                                                            {Boolean(task.isUpcoming) && " · Upcoming"}
+                                                        </p>
+                                                    )}
+                                                    {!task.scheduledAtDhaka && task.dueAtDhaka && (
+                                                        <p className="mt-1 text-xs text-slate-600">Due {task.dueAtDhaka.replace("T", " ")} Dhaka</p>
+                                                    )}
                                                 </td>
 
                                                 <td className="align-top text-xs text-slate-600">
@@ -355,6 +376,7 @@ export default function ShiftTaskWorkspace({
                                 </div>
                             </dl>
                             <TaskFollowUpEditor key={selectedTask.id} task={selectedTask} assignees={assignees} />
+                            <HandoverAcknowledgment key={selectedTask.handoverId} task={selectedTask} />
                         </>
                     ) : (
                         <p className="py-4 text-center text-sm text-slate-500">
@@ -382,6 +404,11 @@ export default function ShiftTaskWorkspace({
                         ))}
                     </section>
 
+                    {Boolean(selectedTask?.isUpcoming) && (
+                        <p className="mt-3 rounded-lg bg-slate-100 p-2 text-sm text-slate-600">
+                            This check opens at {selectedTask?.scheduledAtDhaka?.replace("T", " ")} Dhaka.
+                        </p>
+                    )}
                     {selectedTask && statusAction && (
                         <div className="mt-3 border-t border-slate-100 pt-3">
                             <TaskActionForm action={updateTaskStatus}>

@@ -7,8 +7,9 @@ export const taskReviewFilters = {
     blocked: { label: "Blocked", matches: (task: ShiftTask) => task.status === "Blocked" },
     overdue: { label: "Overdue", matches: (task: ShiftTask) => isUnfinished(task) && Boolean(task.isOverdue) },
     carryovers: { label: "Open carry-overs", matches: (task: ShiftTask) => isUnfinished(task) && Boolean(task.carriedOver) },
-    unassigned: { label: "Missing owner", matches: (task: ShiftTask) => isUnfinished(task) && !task.ownerId },
-    "missing-notes": { label: "Missing handover notes", matches: (task: ShiftTask) => isUnfinished(task) && !task.notes?.trim() },
+    unacknowledged: { label: "Awaiting acknowledgment", matches: (task: ShiftTask) => Boolean(task.handoverId) && !task.acknowledgedAtDhaka },
+    unassigned: { label: "Missing owner", matches: (task: ShiftTask) => isUnfinished(task) && !task.isUpcoming && !task.ownerId },
+    "missing-notes": { label: "Missing handover notes", matches: (task: ShiftTask) => isUnfinished(task) && !task.scheduledAtDhaka && !task.notes?.trim() },
 };
 
 export type TaskReview = keyof typeof taskReviewFilters;

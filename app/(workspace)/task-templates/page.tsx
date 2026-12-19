@@ -8,6 +8,7 @@ import { addTaskTemplate, removeChecklistHoliday, saveChecklistHoliday, updateTe
 import SubmitButton from "../../../components/SubmitButton";
 import EditTaskTemplate from "../../../components/EditTaskTemplate";
 import TemplateScheduleFields from "../../../components/TemplateScheduleFields";
+import TaskActionForm from "../../../components/TaskActionForm";
 
 type SearchParams = Promise<{
     shift?: string | string[];
@@ -245,14 +246,14 @@ async function TemplatesContent({
                                                             aria-label={`Edit schedule for ${template.name}, ${templateScheduleLabel(template)}`}>
                                                             {templateScheduleLabel(template)}
                                                         </summary>
-                                                        <form action={updateTemplateSchedule} className="mt-2 space-y-2">
+                                                        <TaskActionForm action={updateTemplateSchedule} className="mt-2 space-y-2">
                                                             <input type="hidden" name="id" value={template.id} />
                                                             <TemplateScheduleFields
-                                                                key={`${template.scheduleMode}:${template.weekdaysMask}:${template.skipHolidays}`}
+                                                                key={`${template.scheduleMode}:${template.weekdaysMask}:${template.skipHolidays}:${template.deadlineTime}:${template.recurrenceMinutes}:${template.holidayWeekOfMonth}:${template.firstDueOffsetMinutes}`}
                                                                 schedule={template}
                                                             />
                                                             <SubmitButton label="Save schedule" pendingLabel="Saving..." className="btn-sm" />
-                                                        </form>
+                                                        </TaskActionForm>
                                                     </details>
                                                 </td>
 
@@ -304,7 +305,7 @@ async function TemplatesContent({
                             Create a regular checklist task for a shift.
                         </p>
 
-                        <form
+                        <TaskActionForm
                             action={addTaskTemplate}
                             className="mt-3 space-y-3"
                         >
@@ -345,12 +346,12 @@ async function TemplatesContent({
                                 pendingLabel="Saving…"
                                 className="w-full rounded-lg border-amber-400 bg-brand text-brand-ink hover:bg-amber-400"
                             />
-                        </form>
+                        </TaskActionForm>
                     </section>
 
                     <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                         <h2 className="text-lg font-semibold">Holiday calendar</h2>
-                        <p className="mt-1 text-xs text-slate-600">Dates follow the Dhaka shift calendar. Saving an existing date updates its name.</p>
+                        <p className="mt-1 text-xs text-slate-600">Friday and Saturday are automatic holidays. Add other holidays by Dhaka date.</p>
                         <form action={saveChecklistHoliday} className="mt-2 space-y-2">
                             <label className="block text-sm font-medium">
                                 Holiday date

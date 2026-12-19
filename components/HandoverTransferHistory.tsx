@@ -1,16 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-interface Handover {
-    id: number;
-    task_id: number;
-    task_name: string;
-    from_date: string;
-    from_shift_name: string;
-    to_date: string;
-    to_shift_name: string;
-}
+import type { Handover } from "../lib/workspace-api";
 
 export default function HandoverTransferHistory({
     handovers,
@@ -52,6 +43,7 @@ export default function HandoverTransferHistory({
                                     <th scope="col">Task</th>
                                     <th scope="col">From shift</th>
                                     <th scope="col">To shift</th>
+                                    <th scope="col">Acknowledgment · Dhaka</th>
                                 </tr>
                             </thead>
 
@@ -86,6 +78,16 @@ export default function HandoverTransferHistory({
                                             <p className="mt-1 text-xs text-slate-500">
                                                 {handover.to_date}
                                             </p>
+                                        </td>
+                                        <td className="min-w-40">
+                                            {handover.acknowledgedAtDhaka ? (
+                                                <>
+                                                    <p className="text-sm font-medium [overflow-wrap:anywhere]">{handover.acknowledgedByEmail}</p>
+                                                    <p className="mt-1 text-xs text-slate-500">{handover.acknowledgedAtDhaka}</p>
+                                                </>
+                                            ) : (
+                                                <span className="text-sm text-slate-500">Not acknowledged</span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

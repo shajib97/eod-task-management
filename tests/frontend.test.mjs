@@ -54,15 +54,22 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
             : path === "/api/workspace/shifts/current" ? { date: "2026-11-27", name: "morning" }
             : path === "/api/workspace/tasks" ? [{
                 id: 7, name: "Follow-up fixture", notes: null, status: "Blocked", carriedOver: 1,
+                handoverId: 12, acknowledgedAtDhaka: null, acknowledgedByEmail: null,
                 startedAtDhaka: "27-11-2026 09:10:00 AM", completedAtDhaka: null, ownerId: "fixture", ownerEmail: "user@example.test",
                 dueAtDhaka: "2026-11-27T09:30", isOverdue: 1, blockerReason: "Awaiting verification",
                 blockerTicket: "INC-123", followUpRevision: 1,
             }, {
                 id: 8, name: "Completed readiness fixture", notes: null, status: "Completed", carriedOver: 1,
+                handoverId: 13, acknowledgedAtDhaka: "27-11-2026 09:15:00 AM", acknowledgedByEmail: "receiver@example.test",
                 startedAtDhaka: null, completedAtDhaka: null, ownerId: null, ownerEmail: null,
                 dueAtDhaka: null, isOverdue: 0, blockerReason: null, blockerTicket: null, followUpRevision: 2,
             }]
             : path === "/api/workspace/tasks/assignees" ? [{ id: "fixture", email: "user@example.test" }]
+            : path === "/api/workspace/handovers" ? [{
+                id: 13, task_id: 8, task_name: "Completed readiness fixture", from_date: "2026-11-26",
+                from_shift_name: "night", to_date: "2026-11-27", to_shift_name: "morning",
+                acknowledgedAtDhaka: "27-11-2026 09:15:00 AM", acknowledgedByEmail: "receiver@example.test",
+            }]
             : path === "/api/workspace/reports/previous-delivery" ? {
                 shift: { date: "2026-11-26", name: "night" }, deliveryStatus: "Uncertain",
             }
@@ -151,6 +158,7 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
         assert.match(page.replaceAll("<!-- -->", ""), /Previous shift report · Needs review/);
         assert.match(page, /href="\/reports\?date=2026-11-26&amp;shift=night"/);
         assert.match(page, /href="\/shift-tasks\?review=missing-notes"/);
+        assert.match(page, /href="\/shift-tasks\?review=unacknowledged"/);
     }
     assert.equal(previousReportRequest.get("date"), "2026-11-27");
     assert.equal(previousReportRequest.get("shift"), "morning");
@@ -171,11 +179,16 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
         assert.match(html, /2026-11-27T09:30\+06:00/);
         assert.match(html, /user@example\.test/);
         assert.match(html, /27-11-2026 09:10:00 AM/);
+        assert.match(html, /aria-label="Acknowledge handover: Follow-up fixture"/);
+        assert.match(html, /name="takeOwnership"/);
         if (path === "/shift-tasks") {
             assert.match(html, />Edit follow-up</);
             assert.match(html, />Started at · Dhaka</);
             assert.match(html, />Completed at · Dhaka</);
             assert.match(html, />Mark complete</);
+        } else {
+            assert.match(html, /receiver@example\.test/);
+            assert.match(html, /Handover acknowledged/);
         }
     }
     const missingNotes = await fetch(base + "/shift-tasks?review=missing-notes", { headers: { cookie: "fixture=session" } });
@@ -185,6 +198,8 @@ test("home sign-in, workspace preferences, response headers and trusted auth for
     assert.doesNotMatch(missingNotesHtml, />Completed readiness fixture</);
     const missingOwners = await fetch(base + "/shift-tasks?review=unassigned", { headers: { cookie: "fixture=session" } });
     assert.match((await missingOwners.text()).replaceAll("<!-- -->", ""), /Showing 0 of 2 tasks · Missing owner/);
+    const unacknowledged = await fetch(base + "/shift-tasks?review=unacknowledged", { headers: { cookie: "fixture=session" } });
+    assert.match((await unacknowledged.text()).replaceAll("<!-- -->", ""), /Showing 1 of 2 tasks · Awaiting acknowledgment/);
 
     const legacySignup = await fetch(base + "/sign-up", { redirect: "manual" });
     assert.equal(legacySignup.status, 307);

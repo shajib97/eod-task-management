@@ -7,9 +7,9 @@ The Next.js frontend uses a standalone Node.js and Express project at `C:\projec
 | Area | What it does |
 | --- | --- |
 | Dashboard and shift tasks | Review shift readiness and the previous shift report status. Open filtered task lists for unfinished work, blockers, overdue tasks, carry-overs, and missing owners or handover notes. Record task timing and manage follow-up details. |
-| Handovers and task history | Show carried-over work with its owner, due time, and blocker, plus transfer history and who changed task statuses. |
+| Handovers and task history | Show carried-over work with its owner, due time, and blocker. Incoming officers acknowledge each transfer and can take ownership. Transfer history shows who acknowledged it and when, and task history shows status changes. |
 | Reports | Review overdue work, blockers, and repeated handovers, preview or download PDF and Excel files, and send the selected file after the shift ends. Admins can reconcile uncertain email deliveries. |
-| Administration | Manage approved users, task template schedules, checklist holidays, and report email recipients. |
+| Administration | Manage approved users, regular and holiday task templates, Dhaka deadlines, recurring checks, additional checklist holidays, and report email recipients. Friday and Saturday are automatic holiday dates. |
 | Audit Log | Admins can review sign-ins, access changes, shift tasks, report delivery, settings changes, and audit log access. Filter by category, outcome, actor email, request ID, and Dhaka date. |
 | Sign-in and invitations | Admins approve work emails and send set-password links. Users confirm mailbox ownership when they set their password. |
 
@@ -53,6 +53,8 @@ Set `BETTER_AUTH_URL` on Express to the browser-visible **frontend** origin. Nex
 
 Repoint any already configured scheduled jobs to the backend commands in the [backend README](../eod-task-management-backend/README.md).
 
+Before deployment, run `npm run verify:readiness` in the backend project. Express exposes `/health` for liveness and `/ready` for MySQL and schema readiness. The sign-in and password reset screens show a temporary service message while the backend returns HTTP 503.
+
 ### Trusted client IP for production authentication
 
 Set the same server-only `AUTH_PROXY_SECRET` of at least 32 bytes in Next.js and Express. Set a different, randomly generated `AUTH_INGRESS_SECRET` of at least 32 bytes in Next.js and at the TLS-terminating ingress. The ingress overwrites `X-EOD-Ingress-Secret` with that secret and overwrites the header named by `AUTH_CLIENT_IP_HEADER` with one validated client IP. Next.js verifies the edge secret before forwarding the IP and never forwards the edge secret to Express.
@@ -61,7 +63,7 @@ Keep the Next.js and Express listeners private. Apply the [Nginx example](deploy
 
 Verify before exposing the service that sign-in and recovery succeed through HTTPS, that direct access to the Next.js origin is blocked, and that client-supplied IP and ingress headers are overwritten. Local development can use a loopback Next.js-to-Express connection without proxy secrets. Express must listen on loopback and its auth base URL must also point to loopback in that mode.
 
-Apply all pending [backend schema migrations](../eod-task-management-backend/schema), including `012-handover-report-progress.sql`, before restarting the backend. Configure SMTP for invitations and password recovery. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
+Apply all pending [backend schema migrations](../eod-task-management-backend/schema), including `015-holiday-checklists.sql`, before restarting the backend. Configure SMTP for invitations and password recovery. The frontend sends frame protection, CSP, and production HSTS headers. The CSP allows the inline scripts and styles required by the current Next.js rendering setup.
 
 ## Checks
 

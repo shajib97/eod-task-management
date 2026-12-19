@@ -1,11 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { mutate } from "../../../lib/backend";
+import { mutate, WorkspaceRequestError } from "../../../lib/backend";
+
+async function saveTemplateSchedule(path: string, formData: FormData, message: string) {
+    try {
+        await mutate<void>(path, formData);
+    } catch (error) {
+        if (error instanceof WorkspaceRequestError) return { success: false, message: error.message };
+        throw error;
+    }
+    revalidatePath("/task-templates");
+    return { success: true, message };
+}
 
 export async function addTaskTemplate(formData: FormData) {
-    await mutate<void>("/templates", formData);
-    revalidatePath("/task-templates");
+    return saveTemplateSchedule("/templates", formData, "Task template saved.");
 }
 
 export async function updateTemplateStatus(formData: FormData) {
@@ -19,8 +29,7 @@ export async function renameTaskTemplate(formData: FormData) {
 }
 
 export async function updateTemplateSchedule(formData: FormData) {
-    await mutate<void>("/templates/schedule", formData);
-    revalidatePath("/task-templates");
+    return saveTemplateSchedule("/templates/schedule", formData, "Schedule saved for future checklists.");
 }
 
 export async function saveChecklistHoliday(formData: FormData) {

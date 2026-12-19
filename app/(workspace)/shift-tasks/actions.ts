@@ -18,7 +18,7 @@ export async function updateTaskStatus(formData: FormData) {
         await mutate<void>("/tasks/status", formData);
     } catch (error) {
         if (!(error instanceof WorkspaceRequestError) ||
-            (error.code !== "TASK_CHANGED" && error.code !== "TASK_REVISION_REQUIRED")) throw error;
+            (error.code !== "TASK_CHANGED" && error.code !== "TASK_REVISION_REQUIRED" && error.code !== "TASK_NOT_AVAILABLE")) throw error;
         revalidatePath("/shift-tasks");
         return { success: false, message: error.message };
     }

@@ -1,6 +1,6 @@
 import type { ShiftTask } from "../lib/workspace-api";
 
-type FollowUp = Partial<Pick<ShiftTask, "ownerEmail" | "dueAtDhaka" | "isOverdue" | "blockerReason" | "blockerTicket">>;
+type FollowUp = Partial<Pick<ShiftTask, "ownerEmail" | "dueAtDhaka" | "isOverdue" | "blockerReason" | "blockerTicket" | "scheduledAtDhaka">>;
 
 export default function TaskFollowUpSummary({ task }: { task: FollowUp }) {
     const { ownerEmail, dueAtDhaka, isOverdue, blockerReason, blockerTicket } = task;
@@ -8,6 +8,7 @@ export default function TaskFollowUpSummary({ task }: { task: FollowUp }) {
 
     return (
         <div className="mt-1 space-y-1 text-xs text-slate-600 [overflow-wrap:anywhere]">
+            {task.scheduledAtDhaka && <p>Check opens {task.scheduledAtDhaka.replace("T", " ")} Dhaka</p>}
             {ownerEmail && <p><span className="font-medium">Owner:</span> {ownerEmail}</p>}
             {dueAtDhaka && (
                 <p className={isOverdue ? "font-semibold text-red-700" : undefined}>

@@ -24,6 +24,8 @@ async function DashboardOverview() {
     const openTasks = tasks.filter(
         (task) => task.status !== "Completed",
     );
+    const availableTasks = tasks.filter(task => !task.isUpcoming);
+    const upcomingCount = tasks.length - availableTasks.length;
     const needsHandoverDetails = openTasks.some(
         (task) => taskReviewFilters.unassigned.matches(task) || taskReviewFilters["missing-notes"].matches(task),
     );
@@ -120,7 +122,7 @@ async function DashboardOverview() {
                             {tasks.length === 0 ? "No tasks listed for this shift."
                                 : openTasks.length === 0 ? "All tasks are complete."
                                     : needsHandoverDetails ? "Add missing owners and handover notes before shift change."
-                                        : "All unfinished tasks have an owner and a handover note."}
+                                        : "Handover details are up to date."}
                         </p>
                     </div>
                     <Link
@@ -135,7 +137,7 @@ async function DashboardOverview() {
                         </span>
                     </Link>
                 </div>
-                <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+                <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-7">
                     {Object.entries(taskReviewFilters).map(([review, filter]) => (
                         <li key={review}>
                             <Link
@@ -190,6 +192,9 @@ async function DashboardOverview() {
                                         </div>
 
                                         {Boolean(task.carriedOver) && <p className="mt-1 text-xs text-slate-600">Carried over</p>}
+                                        {taskReviewFilters.unacknowledged.matches(task) && (
+                                            <p className="mt-1 text-xs font-semibold text-amber-900">Awaiting acknowledgment</p>
+                                        )}
                                         <TaskFollowUpSummary task={task} />
 
                                         {task.notes && (
@@ -230,9 +235,12 @@ async function DashboardOverview() {
                             </Link>
                         </div>
 
-                        {tasks.length === 0 ? (
+                        {upcomingCount > 0 && (
+                            <p className="px-3 py-2 text-xs text-slate-600">{upcomingCount} upcoming checks · View them in Shift Tasks.</p>
+                        )}
+                        {availableTasks.length === 0 ? (
                             <p className="p-3 text-slate-600">
-                                No tasks for this shift yet.
+                                {tasks.length ? "No checks are available yet." : "No tasks for this shift yet."}
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
@@ -249,12 +257,15 @@ async function DashboardOverview() {
                                     </thead>
 
                                     <tbody>
-                                        {tasks.map((task) => (
+                                        {availableTasks.map((task) => (
                                             <tr key={task.id}>
                                                 <td className="min-w-60 align-top">
                                                     <p className="font-medium text-slate-900">
                                                         {task.name}
                                                     </p>
+                                                    {task.scheduledAtDhaka && (
+                                                        <p className="mt-1 text-xs text-slate-500">Check {task.scheduledAtDhaka.slice(11)}–{task.dueAtDhaka?.slice(11)} Dhaka</p>
+                                                    )}
 
                                                     {task.notes && (
                                                         <p className="mt-2 whitespace-pre-wrap text-sm text-slate-500 [overflow-wrap:anywhere]">

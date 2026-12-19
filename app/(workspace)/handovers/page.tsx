@@ -8,6 +8,8 @@ import TaskFollowUpSummary from "../../../components/TaskFollowUpSummary";
 import TaskStatusBadge from "../../../components/TaskStatusBadge";
 import TaskTiming from "../../../components/TaskTiming";
 import HandoverTransferHistory from "../../../components/HandoverTransferHistory";
+import HandoverAcknowledgment from "../../../components/HandoverAcknowledgment";
+import { taskReviewFilters } from "../../../lib/shift-readiness";
 
 async function HandoverContent() {
     await connection();
@@ -20,9 +22,8 @@ async function HandoverContent() {
         (task) => Boolean(task.carriedOver),
     );
 
-    const openTasks = carriedTasks.filter(
-        (task) => task.status !== "Completed",
-    );
+    const openTasks = carriedTasks.filter((task) => task.status !== "Completed")
+        .sort((a, b) => Number(Boolean(a.acknowledgedAtDhaka)) - Number(Boolean(b.acknowledgedAtDhaka)));
 
     const completedTasks = carriedTasks.filter(
         (task) => task.status === "Completed",
@@ -50,6 +51,11 @@ async function HandoverContent() {
             count: completedTasks.length,
             color: "border-emerald-400",
         },
+        {
+            label: "Awaiting acknowledgment",
+            count: carriedTasks.filter(taskReviewFilters.unacknowledged.matches).length,
+            color: "border-amber-400",
+        },
     ];
 
     return (
@@ -67,7 +73,7 @@ async function HandoverContent() {
                 </Link>
             </div>
 
-            <dl className="grid grid-cols-3 gap-2">
+            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {summary.map((item) => (
                     <div
                         key={item.label}
@@ -143,6 +149,7 @@ async function HandoverContent() {
                                         </p>
                                     </div>
 
+                                    <HandoverAcknowledgment task={task} />
                                     <div className="mt-2">
                                         <Link
                                             href="/shift-tasks"
@@ -179,6 +186,7 @@ async function HandoverContent() {
                                                 <TaskTiming startedAtDhaka={task.startedAtDhaka} completedAtDhaka={task.completedAtDhaka} />
                                             </div>
                                         )}
+                                        <HandoverAcknowledgment task={task} />
                                     </li>
                                 ))}
                             </ul>
@@ -237,17 +245,7 @@ async function HandoverContent() {
                 </aside>
             </div>
 
-            <HandoverTransferHistory
-                handovers={handovers.map((handover) => ({
-                    id: handover.id,
-                    task_id: handover.task_id,
-                    task_name: handover.task_name,
-                    from_date: handover.from_date,
-                    from_shift_name: handover.from_shift_name,
-                    to_date: handover.to_date,
-                    to_shift_name: handover.to_shift_name,
-                }))}
-            />
+            <HandoverTransferHistory handovers={handovers} />
         </div>
     );
 }

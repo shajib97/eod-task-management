@@ -7,5 +7,9 @@ export function templateScheduleLabel(schedule: TemplateSchedule) {
     const mode = schedule.scheduleMode ?? "daily";
     const selectedDays = scheduleDays.filter((_, index) => (schedule.weekdaysMask & (1 << index)) !== 0);
     const label = mode === "weekdays" ? selectedDays.join(", ") : scheduleLabels[mode];
-    return schedule.skipHolidays ? `${label} · skip holidays` : label;
+    const timing = schedule.recurrenceMinutes ? `every ${schedule.recurrenceMinutes} min` : schedule.deadlineTime ? `due ${schedule.deadlineTime} Dhaka` : "";
+    const holidayDay = mode === "holidays" && selectedDays.length ? selectedDays.join(", ") : "";
+    const monthWeek = mode === "holidays" && schedule.holidayWeekOfMonth ? `week ${schedule.holidayWeekOfMonth}` : "";
+    const firstDue = schedule.firstDueOffsetMinutes ? `first due after ${schedule.firstDueOffsetMinutes} min` : "";
+    return [label, holidayDay, monthWeek, schedule.skipHolidays ? "skip holidays" : "", timing, firstDue].filter(Boolean).join(" · ");
 }

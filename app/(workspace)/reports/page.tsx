@@ -77,6 +77,7 @@ function ExcelReportPreview({ snapshot }: { snapshot: ReportSnapshot }) {
                         {" · "}In progress: {tasks.filter(task => task.reportStatus === "In progress").length}
                         {" · "}Blocked: {tasks.filter(task => task.reportStatus === "Blocked").length}
                         {" · "}Handed over: {tasks.filter(task => task.reportStatus === "Handed over").length}
+                        {" · "}Missed: {tasks.filter(task => task.reportStatus === "Missed").length}
                     </p>
                     {tasks.length ? (
                         <div className="overflow-x-auto rounded-lg border border-slate-200">
@@ -249,6 +250,11 @@ async function ShiftReport({
             ).length,
             accent: "border-blue-400",
         },
+        {
+            label: "Missed checks",
+            count: tasks.filter(task => task.reportStatus === "Missed").length,
+            accent: "border-red-400",
+        },
     ];
 
     const filters = (
@@ -343,7 +349,7 @@ async function ShiftReport({
                     </span>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-7">
                     {summary.map((item) => (
                         <div
                             key={item.label}
